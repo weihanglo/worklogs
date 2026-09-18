@@ -1,5 +1,42 @@
 # Weekly summaries
 
+## 2026-06-08
+
+* Fixed a 1.96 regression that locked Windows users out of alternate registries such as AWS CodeArtifact,
+  whose credential helpers emit tokens ending in `\r\n` that the new header parsing rejected.
+  Triaged the report to the root cause and landed the fix,
+  which also closes a long-standing report of the same symptom —
+  [rust-lang/cargo#17081](https://github.com/rust-lang/cargo/pull/17081),
+  [rust-lang/cargo#17072](https://github.com/rust-lang/cargo/issues/17072),
+  [rust-lang/cargo#14073](https://github.com/rust-lang/cargo/issues/14073)
+* Moved yank policy from the source layer into the resolver,
+  leaving one place for version policies
+  that RFC 3923 `min-publish-age` and future resolution hooks build on —
+  [rust-lang/cargo#17083](https://github.com/rust-lang/cargo/pull/17083),
+  [rust-lang/cargo#17082](https://github.com/rust-lang/cargo/pull/17082),
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012)
+* Shepherded the Solaris file-locking fallout:
+  std's `fcntl`-based `File::lock` emulation turned out process-scoped,
+  so agreed with T-libs to remove it,
+  then flagged the resulting tier-2 regression for Cargo early enough
+  that the Solaris maintainer re-added an `fcntl` fallback inside Cargo —
+  [rust-lang/rust#157390](https://github.com/rust-lang/rust/issues/157390),
+  [rust-lang/rust#146269](https://github.com/rust-lang/rust/pull/146269),
+  [rust-lang/cargo#17084](https://github.com/rust-lang/cargo/issues/17084),
+  [rust-lang/cargo#17110](https://github.com/rust-lang/cargo/pull/17110)
+* Dsicussed and signed off on the cross-team FCP
+  to rename crate types `dylib` to `rdylib` and `staticlib` to `cstaticlib`,
+  ending the long-standing confusion between Rust-style and C-style libraries.
+  Cargo will pass the names through as written,
+  so tooling that reads manifests or `cargo metadata` needs a loud heads-up when this ships —
+  [rust-lang/rust#153863](https://github.com/rust-lang/rust/issues/153863)
+* Unblocked Cargo builds on Redox OS,
+  upstreaming a patch the project had carried downstream for years —
+  [rust-lang/cargo#17064](https://github.com/rust-lang/cargo/pull/17064)
+* Offered bandwidth to unstick the stalled `-Zno-link` rustc fix,
+  so Cargo can build on it to separate compiling from linking —
+  [rust-lang/rust#141706](https://github.com/rust-lang/rust/issues/141706)
+
 ## 2026-06-01
 
 * Coordinated the public landing of two Cargo security fixes,
