@@ -1,5 +1,31 @@
 # Weekly summaries
 
+## 2026-05-25
+
+* Shipped git2 0.21.0 with unstable SHA256 support,
+  and posted the Cargo-side status:
+  the remaining blocker for SHA256 Git dependencies is that it would force Cargo to always vendor libgit2,
+  to be discussed at Rust All Hands —
+  [rust-lang/git2-rs#1256](https://github.com/rust-lang/git2-rs/pull/1256),
+  [rust-lang/git2-rs#1258](https://github.com/rust-lang/git2-rs/issues/1258),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942),
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939)
+* Started implementing RFC 3923 `min-publish-age` as `-Zmin-publish-age` the day after the RFC merged,
+  putting the policy in the resolver and auditing every other version-selection site for whether it applies.
+  The implementation led to a series of PR making Cargo resolver policy more versatile —
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012),
+  [rust-lang/cargo#17014](https://github.com/rust-lang/cargo/pull/17014),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009),
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923)
+* Opened the stabilization PR for `-Zrustdoc-depinfo`,
+  so `cargo doc` detects changes to doc inputs outside the package root such as `include_str!` files.
+  Hit a snag right away, since the change would force every `cargo doc` test to be nightly-only —
+  [rust-lang/cargo#17020](https://github.com/rust-lang/cargo/pull/17020),
+  [rust-lang/cargo#15370](https://github.com/rust-lang/cargo/issues/15370)
+* Merged removing the artifact-dependency env var compat mode,
+  reducing the risk of accidentally stabilizing legacy behavior with `-Zbindeps` —
+  [rust-lang/cargo#17016](https://github.com/rust-lang/cargo/pull/17016)
+
 ## 2026-05-18
 
 * Completed unstable SHA256 support in git2-rs after four months of iteration,
