@@ -1,5 +1,55 @@
 # Weekly summaries
 
+## 2026-04-06
+
+* Merged the large async refactor of Cargo's registry network operations,
+  which lets sparse registry requests start earlier
+  and opens a migration path to HTTP backends other than curl.
+  Pushed it into nightly the same day to give it the longest possible test window before stable —
+  [rust-lang/cargo#16745](https://github.com/rust-lang/cargo/pull/16745)
+* Kept the Cargo submodule syncing into rust-lang/rust through a FreeBSD build break in the new `libz-sys` release,
+  diagnosing and fixing it upstream, validating across tier-2 platforms, and pinning Cargo in the meantime.
+  This helps FreeBSD community for a better and stable cargo releases —
+  [rust-lang/cargo#16808](https://github.com/rust-lang/cargo/pull/16808),
+  [rust-lang/rust#154734](https://github.com/rust-lang/rust/pull/154734),
+  [rust-lang/libz-sys#264](https://github.com/rust-lang/libz-sys/pull/264),
+  [rust-lang/cargo#16833](https://github.com/rust-lang/cargo/pull/16833),
+  [#t-libs/crates > libz-sys failed to build on FreeBSD](https://rust-lang.zulipchat.com/#narrow/channel/351149-t-libs.2Fcrates/topic/libz-sys.20failed.20to.20build.20on.20FreeBSD/with/583458740)
+* Shepherded a fix for `CARGO` not being set during the `rustc -vV` probe,
+  which broke sccache users with a `RUSTC_WORKSPACE_WRAPPER` such as the Dioxus CLI —
+  [rust-lang/cargo#16805](https://github.com/rust-lang/cargo/issues/16805),
+  [rust-lang/cargo#16811](https://github.com/rust-lang/cargo/pull/16811),
+  [mozilla/sccache#2494](https://github.com/mozilla/sccache/issues/2494)
+* Landed sending a `Content-Type` header with `cargo publish` requests,
+  so third-party registries built on frameworks that pick a body parser from the header can accept publishes.
+  Checked compatibility with the crates.io team before landing —
+  [rust-lang/cargo#16830](https://github.com/rust-lang/cargo/issues/16830),
+  [rust-lang/cargo#16832](https://github.com/rust-lang/cargo/pull/16832)
+* Completed the FCP for the `frame-pointers` profile option,
+  so a single profile can enable frame pointers for fast `perf` call graphs
+  instead of a global `RUSTFLAGS` setting.
+  This is also wanted at $WORK —
+  [rust-lang/cargo#16742](https://github.com/rust-lang/cargo/pull/16742)
+* Started reviewing the stabilization of build-dir layout v2,
+  with a crater run and public call for testing finding no issues.
+  The plan is to ship on nightly right after the 1.96 beta branch with a temporary opt-out so a revert stays cheap —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010)
+* Reviewed the `build-std = "always"` RFC, part of the build-std project goal,
+  raising that a locally built `libstd.rlib` must stay an intermediate artifact
+  so `build-std` does not become a way to distribute standard library artifacts.
+  build-std is a feature at $WORK lots of teams wanting for binary size reductions and other benefits —
+  [rust-lang/rfcs#3874](https://github.com/rust-lang/rfcs/pull/3874)
+* Contributed deterministic archive output to `cc-rs`,
+  since GNU `ar` timestamps made identical inputs produce different `.a` files
+  and defeated content-addressed build caches —
+  [rust-lang/cc-rs#1696](https://github.com/rust-lang/cc-rs/issues/1696),
+  [rust-lang/cc-rs#1697](https://github.com/rust-lang/cc-rs/pull/1697)
+* Merged, in the private advisory fork, the fix for Cargo being coerced into sharing credentials between registries,
+  published in May as CVE-2026-5222 —
+  [rust-lang/cargo-ghsa-p688-r7jv-fm6f#1](https://github.com/rust-lang/cargo-ghsa-p688-r7jv-fm6f/pull/1),
+  [GHSA-p688-r7jv-fm6f](https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f)
+
 ## 2026-03-30
 
 * Coordinated the curl-sys recovery that shipped in Rust 1.94.1,
