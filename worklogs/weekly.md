@@ -1,5 +1,44 @@
 # Weekly summaries
 
+## 2026-06-15
+
+* Continued the RFC 3923 `min-publish-age` implementation through its first full review round,
+  narrowing the scope to what the RFC intends
+  and landing the `Source` cleanups that keep yank policy in one place —
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012),
+  [rust-lang/cargo#17091](https://github.com/rust-lang/cargo/pull/17091),
+  [rust-lang/cargo#17092](https://github.com/rust-lang/cargo/pull/17092),
+  [rust-lang/cargo#17102](https://github.com/rust-lang/cargo/pull/17102)
+* Extended `-Ztrim-paths` to build scripts by exposing Cargo's remap pairs as `CARGO_TRIM_PATHS_REMAP`,
+  so `cc-rs` can forward them and C/C++ objects stop embedding absolute paths,
+  a reproducible-builds gap identified at this year's All Hands —
+  [rust-lang/cargo#17104](https://github.com/rust-lang/cargo/pull/17104),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [rust-lang/cc-rs#593](https://github.com/rust-lang/cc-rs/issues/593),
+  [rust-lang/all-hands-2026#38](https://github.com/rust-lang/all-hands-2026/issues/38)
+* Shepherded the `cargo publish --workspace` false-deadlock fix into beta 1.97,
+  so projects like uv are not stuck on it for a full release cycle —
+  [rust-lang/cargo#17094](https://github.com/rust-lang/cargo/pull/17094),
+  [rust-lang/cargo#17071](https://github.com/rust-lang/cargo/pull/17071)
+* Triaged the 1.96 fallout for alternate registries:
+  the JFrog Artifactory `415` on publish is a server-side bug,
+  since Cargo's new `Content-Type` header is correct per RFC 9110,
+  and the remaining reports traced to a misconfigured migration tool and an upstream `time` regression —
+  [rust-lang/cargo#17086](https://github.com/rust-lang/cargo/issues/17086),
+  [rust-lang/cargo#17096](https://github.com/rust-lang/cargo/issues/17096),
+  [rust-lang/cargo#17099](https://github.com/rust-lang/cargo/issues/17099)
+* Landed reporting every manifest error in order instead of stopping at the first,
+  so users fix a broken `Cargo.toml` in one pass —
+  [rust-lang/cargo#17095](https://github.com/rust-lang/cargo/pull/17095)
+* Merged a batch of git2-rs soundness fixes —
+  [rust-lang/git2-rs#1279](https://github.com/rust-lang/git2-rs/pull/1279),
+  [rust-lang/git2-rs#1276](https://github.com/rust-lang/git2-rs/issues/1276)
+* Kicked off a t-compiler discussion on stabilizing `-Zdefault-visibility`, unstable for over 20 months.
+  The sticking point is `protected` visibility breaking links with old GNU ld,
+  so floated stabilizing the non-`protected` options first —
+  [#t-compiler > `-Zdefault-visibility`](https://rust-lang.zulipchat.com/#narrow/channel/131828-t-compiler/topic/.60-Zdefault-visibility.60/near/601905515),
+  [rust-lang/rust#131090](https://github.com/rust-lang/rust/issues/131090)
+
 ## 2026-06-08
 
 * Fixed a 1.96 regression that locked Windows users out of alternate registries such as AWS CodeArtifact,
