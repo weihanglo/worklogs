@@ -1,5 +1,51 @@
 # Weekly summaries
 
+## 2026-08-17
+
+* Started moving rustc bootstrap onto Cargo's `-Ztrim-paths`,
+  making the compiler and standard library the largest real-world user of the feature
+  ahead of its stabilization,
+  and letting bootstrap delete its hand-maintained remap rules.
+  This dogfooding also surfaced two gaps, both fixed in Cargo —
+  [rust-lang/rust#161049](https://github.com/rust-lang/rust/pull/161049),
+  [rust-lang/cargo#17309](https://github.com/rust-lang/cargo/issues/17309),
+  [rust-lang/cargo#17349](https://github.com/rust-lang/cargo/pull/17349),
+  [rust-lang/cargo#17366](https://github.com/rust-lang/cargo/pull/17366)
+* Proposed stabilizing `min-publish-age` (RFC 3923) by opening its FCP,
+  giving every Cargo user a dependency cooldown
+  so scanners have time to flag malicious crates before a build picks them up.
+  Also narrowed the stabilized surface to avoid locking in a confusing config split:
+  around what `[registry]` versus `[registries.crates-io]` should mean —
+  [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
+  [#t-cargo > `[registry]` vs `[registries.crates-io]`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/.5Bregistry.5D.20vs.20.5Bregistries.2Ecrates-io.5D/with/615985096)
+* Signed off on re-stabilizing the build-dir layout v2,
+  which fixes shadowed binaries on Windows, intermediate-artifact collisions,
+  and builds slowing down as artifacts pile up.
+  The first stabilization was rolled back over performance regressions;
+  with the mitigations baked on nightly for two weeks without reports
+  and most well-known tools already migrated, it was ready to ship again —
+  [rust-lang/cargo#17354](https://github.com/rust-lang/cargo/pull/17354),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010),
+* Fixed an infinite loop in libgit2 when reading truncated loose objects,
+  uncovered by Cargo's corrupt-git tests once fetching moved to the git CLI.
+  This is the work will eventually shave off libgit2 from Cargo,
+  making Cargo more security without bundling vendored code —
+  [libgit2/libgit2#7342](https://github.com/libgit2/libgit2/issues/7342),
+  [libgit2/libgit2#7346](https://github.com/libgit2/libgit2/pull/7346),
+* Caught a nightly regression before it reached stable:
+  the build-std sysroot refactor ignored a custom `--sysroot` from RUSTFLAGS,
+  breaking `cargo careful test` and any cross-compilation setup that injects a sysroot the same way.
+  Bisected a downstream report into a Cargo issue
+  and steered the fix discussion with the build-std author —
+  [RalfJung/cargo-careful#55](https://github.com/RalfJung/cargo-careful/issues/55),
+  [rust-lang/cargo#17351](https://github.com/rust-lang/cargo/issues/17351)
+* Contributed a fix to aws-lc-rs so its system-library build path exports `cargo:root`,
+  unblocking downstream `-sys` crates that read `DEP_AWS_LC_*_ROOT` unconditionally
+  when building against a pre-installed AWS-LC.
+  This is a long-wanting feature from the community as well as at $WORK
+  in order to reduce build time —
+  [aws/aws-lc-rs#1208](https://github.com/aws/aws-lc-rs/pull/1208)
+
 ## 2026-08-10
 
 * Drove and falicitated FCP to stabilize the `[lints.cargo]` linting system,
