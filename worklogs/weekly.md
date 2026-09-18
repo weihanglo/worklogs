@@ -1,5 +1,37 @@
 # Weekly summaries
 
+## 2026-06-22
+
+* Completed `-Zmin-publish-age` (RFC 3923), now merged as an unstable feature.
+  Users can require that a version has been public for a period before the resolver or `cargo add` picks it,
+  giving the ecosystem time to catch malicious or broken releases before they spread.
+  Followed up with the diagnostics the RFC asks for, listing the too-new candidates and the override —
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012),
+  [rust-lang/cargo#17117](https://github.com/rust-lang/cargo/pull/17117),
+  [rust-lang/cargo#17118](https://github.com/rust-lang/cargo/pull/17118),
+  [rust-lang/cargo#17119](https://github.com/rust-lang/cargo/pull/17119),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009),
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923)
+* Fixed `-Zhost-config` leaking `[target.'cfg(...)']` linker and runner settings into host artifacts,
+  which broke `cargo miri test` on proc-macro crates.
+  This continues the `host.runner` fixes from February
+  that $WORK wants for wrapping build script execution —
+  [rust-lang/cargo#17123](https://github.com/rust-lang/cargo/pull/17123),
+  [rust-lang/miri#5101](https://github.com/rust-lang/miri/issues/5101)
+* Landed `build.warnings` support for Cargo's own lints,
+  so `warnings = "deny"` governs manifest lints the same way it governs rustc warnings,
+  one more piece toward stabilizing the lint system —
+  [rust-lang/cargo#17112](https://github.com/rust-lang/cargo/pull/17112),
+  [rust-lang/cargo#17107](https://github.com/rust-lang/cargo/pull/17107),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235)
+* Suggested implementing the dependency `rust-version` incompatibility check as an unstable lint right away
+  rather than waiting on lint-system stabilization —
+  [rust-lang/cargo#17120](https://github.com/rust-lang/cargo/issues/17120)
+* Confirmed two RustSec advisories for `git2`
+  so downstream users get told to upgrade —
+  [rustsec/advisory-db#2888](https://github.com/rustsec/advisory-db/pull/2888),
+  [rustsec/advisory-db#2889](https://github.com/rustsec/advisory-db/pull/2889)
+
 ## 2026-06-15
 
 * Continued the RFC 3923 `min-publish-age` implementation through its first full review round,
