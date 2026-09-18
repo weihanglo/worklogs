@@ -1,5 +1,51 @@
 # Weekly summaries
 
+## 2026-08-10
+
+* Drove and falicitated FCP to stabilize the `[lints.cargo]` linting system,
+  giving users control over Cargo's own warnings for the first time.
+  In the meanwhile, raised multiple concerns before the stabilization,
+  making sure the feature is in a good stable shape —
+  [rust-lang/cargo#17298](https://github.com/rust-lang/cargo/pull/17298),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235),
+  [rust-lang/cargo#17341](https://github.com/rust-lang/cargo/issues/17341)
+* Started clearing the path to stabilizing `min-publish-age` (RFC 3923),
+  the dependency cooldown that gives scanners time to flag malicious crates.
+  Pushed back on adding `registry.min-publish-age` and `cargo update --breaking`,
+  to minimze the surface the cooldown has to account for —
+  [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
+  [rust-lang/cargo#17333](https://github.com/rust-lang/cargo/pull/17333)
+* Completed FCP and merged RFC 3924 `hints.min-opt-level`,
+  letting crates such as RSA, cargo-semver-checks, and candle
+  hint that they should be optimized even in dev builds
+  while the top-level crate keeps control —
+  [rust-lang/rfcs#3924](https://github.com/rust-lang/rfcs/pull/3924),
+  [rust-lang/cargo#17334](https://github.com/rust-lang/cargo/issues/17334)
+* Created FCP to adopt rust-lang/rust's LLM usage policy for Cargo contributions,
+  giving contributors and reviewers clear expectations
+  without the team writing a policy from scratch.
+  This help reduce case-by-case discussion and frictions over LLM contributions —
+  [rust-lang/cargo#17330](https://github.com/rust-lang/cargo/pull/17330)
+* Continued `-Ztrim-paths` toward stabilization.
+  With the remap rules settled, closed the three-year-old design issue
+  and locked in the debugging story so the experiment of rustc bootstrap adoption
+  can be kicked off —
+  [rust-lang/cargo#13171](https://github.com/rust-lang/cargo/issues/13171),
+  [rust-lang/cargo#17326](https://github.com/rust-lang/cargo/pull/17326),
+  [rust-lang/rust#160560](https://github.com/rust-lang/rust/pull/160560),
+  [rust-lang/cargo#17337](https://github.com/rust-lang/cargo/pull/17337)
+* Merged the new built-in `debug` profile,
+  which inherits from `dev` and backs `cargo install --debug`.
+  This is the first step toward letting `dev` evolve for faster builds
+  while `debug` keeps debugger-friendly settings —
+  [rust-lang/cargo#17214](https://github.com/rust-lang/cargo/pull/17214),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
+* Reverted forwarding `--verbose` to rustc for local crates and backported it to beta 1.98,
+  so users combining `CARGO_TERM_VERBOSE` with `RUSTFLAGS=--verbose`
+  never see the broken builds on stable —
+  [rust-lang/cargo#17314](https://github.com/rust-lang/cargo/pull/17314),
+  [rust-lang/cargo#17316](https://github.com/rust-lang/cargo/pull/17316)
+
 ## 2026-08-03
 
 * Landed the `-Ztrim-paths` remap redesign agreed at the 2026 All-Hands.
