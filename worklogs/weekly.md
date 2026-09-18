@@ -1,5 +1,32 @@
 # Weekly summaries
 
+## 2026-06-01
+
+* Coordinated the public landing of two Cargo security fixes,
+  CVE-2026-5222 (credentials leaking across registries on a shared host)
+  and CVE-2026-5223 (symlinks in `.crate` tarballs overriding other crates' cached sources),
+  so stable, beta, and master all shipped the same day —
+  [rust-lang/cargo#17031](https://github.com/rust-lang/cargo/pull/17031),
+  [rust-lang/cargo#17030](https://github.com/rust-lang/cargo/pull/17030),
+  [rust-lang/cargo#17032](https://github.com/rust-lang/cargo/pull/17032),
+  [CVE-2026-5222](https://blog.rust-lang.org/2026/05/25/cve-2026-5222/),
+  [CVE-2026-5223](https://blog.rust-lang.org/2026/05/25/cve-2026-5223/)
+* Continued the groundwork for RFC 3923 `min-publish-age`
+  by dropping yank knowledge from `Source` loading for a better architectural design —
+  [rust-lang/cargo#17014](https://github.com/rust-lang/cargo/pull/17014),
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012)
+* Landed an unstable `--output-format=json` for `cargo doc`,
+  so tools such as C header generators can request rustdoc JSON for a whole workspace in one invocation —
+  [rust-lang/cargo#17025](https://github.com/rust-lang/cargo/pull/17025)
+* Landed two more lint-system steps toward stabilization:
+  a `cargo::default` lint group and `unused_dependencies` honoring `build.warnings` —
+  [rust-lang/cargo#17033](https://github.com/rust-lang/cargo/pull/17033),
+  [rust-lang/cargo#17034](https://github.com/rust-lang/cargo/pull/17034)
+* Shaped a fix for `build.warnings = "deny"` being silently ignored by `cargo clippy`,
+  raising for team discussion whether forwarding config to external subcommands
+  should be scoped to clippy-like binaries rather than widen the stable interface for every external command —
+  [rust-lang/cargo#17035](https://github.com/rust-lang/cargo/pull/17035)
+
 ## 2026-05-25
 
 * Shipped git2 0.21.0 with unstable SHA256 support,
