@@ -1,5 +1,74 @@
 # Weekly summaries
 
+## 2026-08-31
+
+* Drived, completed FCP and merged the stabilization of Cargo's linting system.
+  `[lints.cargo]` in manifests and workspaces now controls a first batch of manifest lints,
+  finally giving users a way to configure which Cargo warnings fire —
+  [rust-lang/cargo#17298](https://github.com/rust-lang/cargo/pull/17298),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235)
+* Coordinated the fallout of the new lints across rust-lang repositories.
+  Syncing the Cargo submodule into rust-lang/rust turned the new warnings into deny-warnings failures
+  in rustc's own tree, Clippy, and rustfmt.
+  Also in line with the plan to migrate Clippy's cargo lints into Cargo —
+  [rust-lang/rust#161789](https://github.com/rust-lang/rust/pull/161789),
+  [rust-lang/rust-clippy#17634](https://github.com/rust-lang/rust-clippy/pull/17634),
+  [rust-lang/rustfmt#7074](https://github.com/rust-lang/rustfmt/pull/7074)
+* Completed FCP and merged the stabilization of `min-publish-age`.
+  Users can now require dependencies to have been published for a minimum time
+  before the resolver picks them, giving scanners a window to catch malicious releases,
+  with an escape hatch to force critical updates through.
+  This has been the most wanted feature in response of the recent supply chain attack on
+  popular packages on crates.io.
+  [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009)
+* Drived the FCP for making `cargo install` honor a package's shipped `Cargo.lock` by default.
+  This resolves the team decision on a long-standing issue
+  and closes the supply-chain gap the arrayref incident made concrete.
+  Also guided the first-time contributor through PR hygiene and CI fixes along the way —
+  [rust-lang/cargo#17388](https://github.com/rust-lang/cargo/pull/17388),
+  [rust-lang/cargo#7169](https://github.com/rust-lang/cargo/issues/7169)
+* Guided, reviewed and merged the implementation of RFC 3416 `feature-metadata`,
+  a PR opened in early 2025 and picked up by a new contributor.
+  This is the groundwork for feature documentation and other per-feature metadata —
+  [rust-lang/cargo#15056](https://github.com/rust-lang/cargo/pull/15056),
+  [rust-lang/cargo#14157](https://github.com/rust-lang/cargo/issues/14157)
+* Merged the `-Ztrim-paths` fix for workspace-relative member paths under rustc bootstrap's custom remap prefix,
+  the last blocker for bootstrap adopting trim-paths instead of hand-written remaps.
+  During this, also coordinated it backporting to 1.99,
+  so the bootstrap integration could be tested end to end —
+  [rust-lang/cargo#17366](https://github.com/rust-lang/cargo/pull/17366),
+  [rust-lang/cargo#17309](https://github.com/rust-lang/cargo/issues/17309),
+  [rust-lang/rust#162040](https://github.com/rust-lang/rust/pull/162040),
+  [rust-lang/rust#161049](https://github.com/rust-lang/rust/pull/161049)
+* Shepherded the `--sysroot`-from-rustflags regression to resolution found in miri.
+  A sysroot lookup refactor had broken `cargo careful test` for proc-macro crates.
+  Backported the revert to beta 1.99 —
+  [rust-lang/cargo#17351](https://github.com/rust-lang/cargo/issues/17351),
+  [rust-lang/cargo#17401](https://github.com/rust-lang/cargo/pull/17401),
+  [rust-lang/rust#161899](https://github.com/rust-lang/rust/pull/161899)
+* Kicked off a new `wg-build-script` working group under the Cargo team
+  to tackle build script security, build determinism, and performance,
+  after discussing it in team meetings.
+  The long-term plan is to delegate a subset of Cargo functionalities to a subteam/subgroup,
+  expanding Cargo team's development capacity —
+  [rust-lang/team#2709](https://github.com/rust-lang/team/pull/2709),
+  [rust-lang/cargo#14948](https://github.com/rust-lang/cargo/issues/14948),
+  [rust-lang/cargo#11456](https://github.com/rust-lang/cargo/issues/11456)
+* Gave design feedback on the first PR of the build-std stack,
+  which introduces a `builtin` source kind for standard library crates
+  (RFC 3874 and RFC 3875).
+  Raised an important concern on dependency identidy design across Rust versions,
+  and helped the authro rework on that.
+  [rust-lang/cargo#17396](https://github.com/rust-lang/cargo/pull/17396)
+* Looped the Cargo team into the draft `rustup ci` subcommand,
+  which came out of an All Hands discussion
+  and would set Cargo-related environment variables for CI for a better default
+  rather than random GitHub Actions from random developers —
+  [#t-cargo > `rustup ci` environment variables](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/.60rustup.20ci.60.20environment.20variables),
+  [rust-lang/rustup#5021](https://github.com/rust-lang/rustup/pull/5021),
+  [rust-lang/rustup#5011](https://github.com/rust-lang/rustup/issues/5011)
+
 ## 2026-08-24
 
 * Merged the change enabling `-Zembed-metadata=no` by default on nightly Cargo,
