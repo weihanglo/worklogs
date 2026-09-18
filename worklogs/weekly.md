@@ -1,5 +1,38 @@
 # Weekly summaries
 
+## 2026-03-09
+
+* Kept the beta branch clean:
+  backported the `cargo package` truncation fix,
+  and suppressed a new rustc `unused_features` lint firing on every `cargo script` file without frontmatter,
+  nominating that for beta as well —
+  [rust-lang/cargo#16688](https://github.com/rust-lang/cargo/pull/16688),
+  [rust-lang/cargo#16713](https://github.com/rust-lang/cargo/pull/16713),
+  [rust-lang/cargo#16714](https://github.com/rust-lang/cargo/pull/16714),
+  [rust-lang/rust#153515](https://github.com/rust-lang/rust/pull/153515)
+* Kicked off a design discussion on configuring where `-Zbuild-analysis` writes its structured logs,
+  one of the open questions on the path to stabilization,
+  since the fixed `$CARGO_HOME/log` breaks read-only setups such as crater's sandbox —
+  [rust-lang/cargo#16696](https://github.com/rust-lang/cargo/issues/16696)
+* Started reviewing a contributor's implementation of the long-requested safety check
+  that `cargo clean --target-dir` refuses to delete a directory without a valid `CACHEDIR.TAG`,
+  protecting users from wiping unrelated files through a typo, and flagged that it needs an FCP —
+  [rust-lang/cargo#16712](https://github.com/rust-lang/cargo/pull/16712),
+  [rust-lang/cargo#9192](https://github.com/rust-lang/cargo/issues/9192)
+* Landed `build.warnings = "deny"` turning warning summaries into hard errors
+  so the lone error line is not missed —
+  [rust-lang/cargo#16721](https://github.com/rust-lang/cargo/pull/16721)
+* Raised two design points on migrating `--lockfile-path` to the `resolver.lockfile-path` config,
+  which benefits rust-analyzer and workflows juggling multiple lockfiles such as MSRV checks:
+  there is no way to unset a globally configured path,
+  and the flag should stay a little longer if rust-analyzer cannot adapt in time —
+  [rust-lang/cargo#16694](https://github.com/rust-lang/cargo/pull/16694),
+  [rust-lang/cargo#16621](https://github.com/rust-lang/cargo/pull/16621)
+* Landed splitting the `build-dir` lock from the `artifact-dir` lock,
+  so fine-grained locking works even in the default layout where the two directories coincide,
+  helping agent concurrent worktree workflows —
+  [rust-lang/cargo#16708](https://github.com/rust-lang/cargo/pull/16708)
+
 ## 2026-03-02
 
 * Shepherded a fix for a reported `cargo package` regression
