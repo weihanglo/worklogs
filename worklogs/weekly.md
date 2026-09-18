@@ -1,5 +1,68 @@
 # Weekly summaries
 
+## 2026-09-07
+
+* Wrote a welcome blogpost for Dongpo Liu and Ross Sullivan to the Cargo team on Inside Rust blog.
+  Public recognition of their work entitles them as team members
+  and is part of keeping the team healthy and growing —
+  [rust-lang/blog.rust-lang.org#1939](https://github.com/rust-lang/blog.rust-lang.org/pull/1939)
+* Completed FCP and merged RFC 3485, feature descriptions in `Cargo.toml`,
+  three years after it was opened.
+  Packages can document individual features with a `doc` key,
+  which Cargo, docs.rs, and `cargo add` can surface instead of leaving users to read source.
+  Large projects such as the AWS SDK for Rust have been asking for this —
+  [rust-lang/rfcs#3485](https://github.com/rust-lang/rfcs/pull/3485),
+  [rust-lang/cargo#4956](https://github.com/rust-lang/cargo/issues/4956),
+  [rust-lang/cargo#17445](https://github.com/rust-lang/cargo/issues/17445),
+  [rust-lang/cargo#17447](https://github.com/rust-lang/cargo/pull/17447),
+  [rust-lang/cargo#17446](https://github.com/rust-lang/cargo/pull/17446)
+* Kicked off the stabilization plan for `-Ztrim-paths`,
+  now that rustc bootstrap builds the toolchain with it.
+  Also landed the preparatory pieces:
+  * limiting `profile.trim-paths` to `none|object|all`,
+    after the thread showed `true` reads as `all` when it means `object`;
+  * removing the implicit `object` default from the release profile,
+    since profiles are config-scoped and an edition cannot fix a default later;
+  * documenting known limitations such as macOS OSO stub leaks;
+  * clarifying the `.`-prefixed workspace remap that symbolizers rely on —
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [#t-cargo > stabilization plan for `-Ztrim-paths`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/stabilization.20plan.20for.20.60-Ztrim-paths.60/with/620855966),
+  [rust-lang/cargo#17432](https://github.com/rust-lang/cargo/pull/17432),
+  [rust-lang/cargo#17424](https://github.com/rust-lang/cargo/pull/17424),
+  [rust-lang/cargo#17309](https://github.com/rust-lang/cargo/issues/17309)
+* Created FCP to make the Git CLI Cargo's default fetch backend when `git` is present,
+  falling back to libgit2 otherwise.
+  This gives users their own git config and credentials for free, fetches faster,
+  and is the first step toward removing the libgit2 and curl dependencies,
+  making a Rust-native `libcargo` easier to build —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227),
+  [rust-lang/cargo#17422](https://github.com/rust-lang/cargo/pull/17422)
+* Created FCP for the `build.profile` and `install.profile` configs,
+  insta-stabilizing a way to pick the default profile per scope
+  ahead of the `dev`/`debug` profile split —
+  [rust-lang/cargo#17215](https://github.com/rust-lang/cargo/pull/17215),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931),
+  [rust-lang/cargo#17423](https://github.com/rust-lang/cargo/issues/17423)
+* Kicked off a t-cargo Zulip thread on reviving a dedicated `-Zprecise-pre-release` flag,
+  so the lockfile consumption fix for pinned pre-releases
+  can be opted into on every command instead of hiding behind `-Zunstable-options`.
+  This a feature that at $WORK we want to leverage —
+  [#t-cargo > Revive `-Zprecise-pre-release` flag](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Revive.20.60-Zprecise-pre-release.60.20flag/with/620429329),
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290)
+* Reviewed and approved dropping redundant `-L` search paths for dependencies already passed via `--extern`,
+  cutting rustc argument counts by 5-20% on large workspaces such as Zed —
+  [rust-lang/cargo#17410](https://github.com/rust-lang/cargo/pull/17410)
+* Supported moving Cargo's crates to crates.io trusted publishing,
+  noting that `home` sits outside the release train and still needs a manual escape hatch —
+  [rust-lang/cargo#17426](https://github.com/rust-lang/cargo/pull/17426),
+  [#t-cargo > discontinue `home` and a new rustup-cargo-util shared repo](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/discontinue.20.60home.60.20and.20a.20new.20rustup-cargo-util.20shared.20repo/with/621047269)
+* Merged a soundness fix in git2-rs:
+  `Remote::get_refspec()` had a lifetime bound that let safe code use a freed refspec,
+  now fixed with `trybuild` regression tests —
+  [rust-lang/git2-rs#1287](https://github.com/rust-lang/git2-rs/pull/1287),
+  [rust-lang/git2-rs#1286](https://github.com/rust-lang/git2-rs/issues/1286)
+
 ## 2026-08-31
 
 * Drived, completed FCP and merged the stabilization of Cargo's linting system.
