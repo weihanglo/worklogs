@@ -1,5 +1,56 @@
 # Weekly summaries
 
+## 2026-08-03
+
+* Landed the `-Ztrim-paths` remap redesign agreed at the 2026 All-Hands.
+  Every source kind now maps to a distinct, reversible virtual prefix,
+  and Cargo emits an "unremap" file so debuggers can map paths back to local checkouts.
+  This gets reproducible builds without giving up the debugging experience,
+  and is the base the rustc bootstrap adoption builds on —
+  [rust-lang/cargo#17302](https://github.com/rust-lang/cargo/pull/17302),
+  [rust-lang/cargo#17303](https://github.com/rust-lang/cargo/pull/17303),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137)
+* Continued the nightly build-dir layout rollout,
+  unblocking the rust-lang/rust submodule update
+  and handling the first wave of downstream breakage from rustc wrappers and C toolchain test suites.
+  Collected the use cases for stable access to intermediate artifacts into a tracking issue
+  so they inform the re-stabilization instead of blocking it —
+  [rust-lang/cargo#17272](https://github.com/rust-lang/cargo/pull/17272),
+  [rust-lang/rust#159857](https://github.com/rust-lang/rust/pull/159857),
+  [rust-lang/cargo#17287](https://github.com/rust-lang/cargo/issues/17287)
+* Helped rustc bootstrap dogfood rustdoc's mergeable cross-crate info for std and compiler docs,
+  a 3x doc build speedup,
+  and merged the Cargo fix for the broken search-index filenames it exposed —
+  [rust-lang/cargo#17269](https://github.com/rust-lang/cargo/pull/17269),
+  [rust-lang/cargo#16306](https://github.com/rust-lang/cargo/issues/16306),
+  [rust-lang/rust#160098](https://github.com/rust-lang/rust/pull/160098)
+* Held that comma-in-path breakage stays a hard blocker for stabilizing `-Zrustdoc-depinfo`,
+  since paths like `MyCompany, LLC` are not rare.
+  Rustdoc changes plus the new build-dir layout offer a way out —
+  [rust-lang/cargo#17020](https://github.com/rust-lang/cargo/pull/17020)
+* Started reviewing enabling `-Zembed-metadata=no` by default on nightly,
+  which shrinks `target/` by no longer duplicating crate metadata into rlibs.
+  Sequenced its rollout after the new build-dir layout so nightly defaults do not ping-pong —
+  [rust-lang/cargo#17266](https://github.com/rust-lang/cargo/pull/17266),
+  [rust-lang/cargo#17267](https://github.com/rust-lang/cargo/pull/17267)
+* Merged a lockfile fast path that skips re-parsing unchanged lockfiles under `--locked` and `--frozen`,
+  trimming startup for CI and IDE invocations —
+  [rust-lang/cargo#17301](https://github.com/rust-lang/cargo/pull/17301)
+* Set the bar for a wave of LLM-driven performance PRs:
+  closed the one whose author never engaged with reviewer questions,
+  and asked the rest for atomic commits and real-world profiling data.
+  This keeps review time on changes with demonstrated benefit —
+  [rust-lang/cargo#17294](https://github.com/rust-lang/cargo/pull/17294),
+  [rust-lang/cargo#17296](https://github.com/rust-lang/cargo/pull/17296),
+  [rust-lang/cargo#17281](https://github.com/rust-lang/cargo/pull/17281)
+* Revived the `cargo -C <dir>` design discussion by pulling in the current rustup maintainers,
+  since rustup's proxy must honor the flag for `rust-toolchain.toml` lookup —
+  [rust-lang/cargo#10098](https://github.com/rust-lang/cargo/issues/10098)
+* Joined the Rust moderation team as a venue mod to help shape a better community
+  and ensure every project member is comfortable with each other —
+  [rust-lang/rust#152409](https://github.com/rust-lang/rust/issues/152409),
+  [rust-lang/moderation-team#4](https://github.com/rust-lang/moderation-team/pull/4)
+
 ## 2026-07-27
 
 * Started the "scream test" for the new build-dir layout by enabling it by default on nightly,
