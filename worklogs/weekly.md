@@ -1,5 +1,45 @@
 # Weekly summaries
 
+## 2026-05-18
+
+* Completed unstable SHA256 support in git2-rs after four months of iteration,
+  keeping the public API additive until libgit2 v2 stabilizes it upstream.
+  Along the way found and fixed a libgit2 bug producing wrong SHA-256 digests under concurrent hashing.
+  This unblocks the Cargo integration so SHA256 Git dependencies can eventually work —
+  [rust-lang/git2-rs#1206](https://github.com/rust-lang/git2-rs/pull/1206),
+  [rust-lang/git2-rs#1255](https://github.com/rust-lang/git2-rs/issues/1255),
+  [libgit2/libgit2#7266](https://github.com/libgit2/libgit2/pull/7266)
+* Kicked off stabilization of `-Zrustdoc-depinfo` now that rustdoc's `--emit` is stable,
+  letting `cargo doc` rebuild correctly when doc inputs live outside the package root.
+  This matters for a more precise cargo rebuild and caching detection —
+  [rust-lang/cargo#15370](https://github.com/rust-lang/cargo/issues/15370),
+  [rust-lang/cargo#17002](https://github.com/rust-lang/cargo/pull/17002),
+  [rust-lang/rust#146220](https://github.com/rust-lang/rust/pull/146220)
+* Merged the revert of the `frame-pointers` profile option on master and the 1.96 beta,
+  after a concern that `force-off` reads as forcing frame pointers off when it only cancels `force-on`.
+  Pulling it from beta avoids locking a confusing option into stable —
+  [rust-lang/cargo#16999](https://github.com/rust-lang/cargo/pull/16999),
+  [rust-lang/cargo#16998](https://github.com/rust-lang/cargo/pull/16998),
+  [rust-lang/cargo#16742](https://github.com/rust-lang/cargo/pull/16742)
+* Continued shepherding the `build-dir` layout v2 rollout,
+  approving the rust-lang/rust bootstrap switch after all affected tools signed off,
+  since it gates lifting the concern on the Cargo stabilization —
+  [rust-lang/rust#155439](https://github.com/rust-lang/rust/pull/155439),
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807)
+* Merged two steps toward a unified Cargo diagnostics system,
+  groundwork for stabilizing user control over Cargo warnings —
+  [rust-lang/cargo#16981](https://github.com/rust-lang/cargo/pull/16981),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235)
+* Reviewed and merged multiple git2-rs soundness fixes for UB  —
+  [rust-lang/git2-rs#1250](https://github.com/rust-lang/git2-rs/pull/1250),
+  [rust-lang/git2-rs#1254](https://github.com/rust-lang/git2-rs/pull/1254),
+  [rust-lang/git2-rs#1241](https://github.com/rust-lang/git2-rs/pull/1241)
+* Connected a request for build unit counts in JSON output to the existing `-Zbuild-analysis` structured logging,
+  so the ask feeds that design instead of a one-off field —
+  [rust-lang/cargo#16943](https://github.com/rust-lang/cargo/issues/16943),
+  [rust-lang/cargo#16632](https://github.com/rust-lang/cargo/pull/16632),
+  [rust-lang/cargo#16576](https://github.com/rust-lang/cargo/issues/16576)
+
 ## 2026-05-11
 
 * Continued the SHA256 work across the libgit2 stack,
