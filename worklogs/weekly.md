@@ -1,5 +1,60 @@
 # Weekly summaries
 
+## 2026-04-20
+
+* Completed the `-m` shorthand for `--manifest-path`,
+  trimming the most verbose part of `cargo -Zscript` workflows and helping everyone who types it daily.
+  Also mentored the first-time contributor through the shell completion follow-up —
+  [rust-lang/cargo#16858](https://github.com/rust-lang/cargo/pull/16858),
+  [rust-lang/cargo#16888](https://github.com/rust-lang/cargo/pull/16888)
+* Tracked FCP for stabilizing `build.warnings`,
+  pushing for the forward-compatibility story on unknown values to be settled before stable —
+  [rust-lang/cargo#16796](https://github.com/rust-lang/cargo/pull/16796),
+  [rust-lang/cargo#14802](https://github.com/rust-lang/cargo/issues/14802)
+* Merged the fix for `cargo rustdoc --output-format=json` not rebuilding
+  when two versions of the same crate are in the graph,
+  so tools consuming rustdoc JSON get correct output for every version —
+  [rust-lang/cargo#16773](https://github.com/rust-lang/cargo/pull/16773),
+  [rust-lang/cargo#16291](https://github.com/rust-lang/cargo/issues/16291)
+* Landed the next batch of the `http_async` migration,
+  moving Cargo's networking off direct `curl` handles toward an HTTP-client-agnostic layer —
+  [rust-lang/cargo#16898](https://github.com/rust-lang/cargo/pull/16898),
+  [rust-lang/cargo#16899](https://github.com/rust-lang/cargo/pull/16899),
+  [rust-lang/cargo#16900](https://github.com/rust-lang/cargo/pull/16900),
+  [rust-lang/cargo#16845](https://github.com/rust-lang/cargo/issues/16845)
+* Fixed Cargo failing to build on 32-bit tier-2 targets,
+  found when `dist-powerpc-linux` broke while landing the Cargo submodule update —
+  [rust-lang/cargo#16906](https://github.com/rust-lang/cargo/pull/16906),
+  [rust-lang/rust#155470](https://github.com/rust-lang/rust/pull/155470)
+* Continued triage of `cargo publish` false-positive "uncommitted changes" errors
+  when `package.include` picks up gitignored files,
+  bringing the team meeting outcome back to the issues
+  and making the docs state that `include` does not apply the repository's gitignore —
+  [rust-lang/cargo#16872](https://github.com/rust-lang/cargo/issues/16872),
+  [rust-lang/cargo#16873](https://github.com/rust-lang/cargo/issues/16873),
+  [rust-lang/cargo#16890](https://github.com/rust-lang/cargo/pull/16890),
+  [rust-lang/cargo#16889](https://github.com/rust-lang/cargo/issues/16889)
+* Continued the SHA256 Git support effort,
+  fixing libgit2 not propagating the object format on local clones, which Cargo's git database cache relies on,
+  with the libgit2 maintainer agreeing to backport it to v1.9.x —
+  [libgit2/libgit2#7226](https://github.com/libgit2/libgit2/pull/7226),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942)
+* Continued upstreaming multi-file patch support into `bmwill/diffy`,
+  landing git diff application and binary patch support,
+  and adding fuzz targets that surfaced an integer overflow after billions of runs —
+  [bmwill/diffy#59](https://github.com/bmwill/diffy/pull/59),
+  [bmwill/diffy#61](https://github.com/bmwill/diffy/pull/61),
+  [bmwill/diffy#71](https://github.com/bmwill/diffy/pull/71),
+  [bmwill/diffy#68](https://github.com/bmwill/diffy/issues/68)–[#70](https://github.com/bmwill/diffy/issues/70)
+* Signed off on the FCP for the build-std "explicit dependencies" RFC, part of the build-std project goal,
+  letting crates declare standard library dependencies in `Cargo.toml`.
+  Again, this is a big thing embedded system and at $WORK people want —
+  [rust-lang/rfcs#3875](https://github.com/rust-lang/rfcs/pull/3875)
+* Started reviewing the rust-lang/rust bootstrap change adopting Cargo's new build-dir layout,
+  arguing that if bootstrap needs Cargo's internal hashed artifact names,
+  that should be a Cargo feature, even a perma-unstable one —
+  [rust-lang/rust#155439](https://github.com/rust-lang/rust/pull/155439)
+
 ## 2026-04-13
 
 * Started upstreaming the multi-file patch work from the `diffy` fork into the original crate,
