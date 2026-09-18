@@ -1,5 +1,43 @@
 # Weekly summaries
 
+## 2026-07-13
+
+* Merged the `build-dir` layout v2 stabilization after its FCP, crater run, and call for testing,
+  then coordinated the rollback once nightly exposed real regressions:
+  large workspaces such as Zed hit "argument list too long".
+  Reverting rather than rushing fixes kept the layout available behind `-Zbuild-dir-new-layout`
+  and took the fixes off a shot clock.
+  Related, also dug into the `STATUS_NO_MEMORY` failure in rust-lang/rust's Windows dist job
+  caused by a 44k-character `PATH`, exploring `AddDllDirectory` as a way off `PATH`
+  Unfortunately on Windows we don't have such a convenient way to fix it —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010),
+  [rust-lang/cargo#17183](https://github.com/rust-lang/cargo/issues/17183),
+  [rust-lang/cargo#17187](https://github.com/rust-lang/cargo/pull/17187),
+  [rust-lang/cargo#17191](https://github.com/rust-lang/cargo/pull/17191)
+  [rust-lang/rust#159076](https://github.com/rust-lang/rust/issues/159076)
+* Fixed a stable-behavior regression in 1.98 beta from the June host-config fix:
+  `target.cfg(…)` runner and linker settings stopped applying to proc-macros and build scripts under `--target <host>`.
+  Restored the 1.97 behavior and nominated it for beta.
+  The investigation also surfaced how inconsistently proc-macro test binaries pick up target runners,
+  filed as a design issue with Miri maintainers engaged —
+  [rust-lang/cargo#17198](https://github.com/rust-lang/cargo/pull/17198),
+  [rust-lang/cargo#17200](https://github.com/rust-lang/cargo/issues/17200),
+  [rust-lang/cargo#17123](https://github.com/rust-lang/cargo/pull/17123)
+* Dogfooded the newly stabilized `build.warnings` in Cargo's own CI,
+  so all warnings surface in a single run —
+  [rust-lang/cargo#17195](https://github.com/rust-lang/cargo/pull/17195)
+* Started the stabilization review of Cargo's lint system,
+  shaking out a docs gap on MSRV interaction and a `redundant_readme` false positive
+  before users hit them —
+  [rust-lang/cargo#17184](https://github.com/rust-lang/cargo/pull/17184),
+  [rust-lang/cargo#17206](https://github.com/rust-lang/cargo/issues/17206),
+  [rust-lang/cargo#17208](https://github.com/rust-lang/cargo/pull/17208)
+* Filed a rustdoc bug where `--output-format=json` with `--emit=dep-info` silently drops the JSON output,
+  a blocker for correct rebuild detection on the way to stabilizing `-Zrustdoc-depinfo` —
+  [rust-lang/rust#158869](https://github.com/rust-lang/rust/issues/158869),
+  [rust-lang/cargo#17020](https://github.com/rust-lang/cargo/pull/17020)
+
 ## 2026-07-06
 
 * Completed the 1.96.1 follow-through,
