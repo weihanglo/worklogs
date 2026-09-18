@@ -1,5 +1,48 @@
 # Weekly summaries
 
+## 2026-03-16
+
+* Fixed a 1.94 regression where git dependencies whose `.gitmodules` use SCP-like URLs failed to fetch.
+  Mentored a first-time contributor through the initial fix,
+  then filed and fixed the remaining edge case, since the two URL forms differ in path semantics —
+  [rust-lang/cargo#16727](https://github.com/rust-lang/cargo/pull/16727),
+  [rust-lang/cargo#16740](https://github.com/rust-lang/cargo/issues/16740),
+  [rust-lang/cargo#16744](https://github.com/rust-lang/cargo/pull/16744),
+  [GitoxideLabs/gitoxide#2467](https://github.com/GitoxideLabs/gitoxide/issues/2467)
+* Created FCP for `cargo clean --target-dir` validation,
+  so Cargo hard-errors instead of deleting a directory that lacks a valid `CACHEDIR.TAG`.
+  The team had agreed last year, but a behavior change like this deserves a formal record —
+  [rust-lang/cargo#16712](https://github.com/rust-lang/cargo/pull/16712)
+* Advanced the stabilization of `rustdoc --emit`,
+  which Cargo needs for precise doc rebuild tracking and mergeable cross-crate info,
+  and which docs.rs relies on to avoid copying static files per crate.
+  Wrote the stabilization report the rustdoc team requested —
+  [rust-lang/rust#146220](https://github.com/rust-lang/rust/pull/146220),
+  [rust-lang/cargo#16739](https://github.com/rust-lang/cargo/pull/16739),
+  [rust-lang/rust#153460](https://github.com/rust-lang/rust/pull/153460)
+* Attempted a rustc fix for the query depth limit overflow hit by deeply nested async fns after 1.94.
+  At $WORK this broke builds across many packages using `aws-sdk-*` and other async crates.
+  The attempt was withdrawn after review,
+  but consolidated the measurements and reproducer into the tracking issue to inform a proper fix —
+  [rust-lang/rust#153620](https://github.com/rust-lang/rust/pull/153620),
+  [rust-lang/rust#152942](https://github.com/rust-lang/rust/issues/152942)
+* Landed `build.warnings = "deny"` stopping the build immediately unless `--keep-going`,
+  so a denied warning behaves like any other error —
+  [rust-lang/cargo#16725](https://github.com/rust-lang/cargo/pull/16725)
+* Coordinated Cargo team input on a proposed rustc lint `misleading_cfg_in_build_script`,
+  warning on `cfg!(target_*)` in build scripts, a classic cross-compilation pitfall,
+  and put the question of whether Cargo should enable it on the team agenda —
+  [rust-lang/rust#153721](https://github.com/rust-lang/rust/pull/153721),
+  [rust-lang/rust#125441](https://github.com/rust-lang/rust/issues/125441)
+* Released `openssl` v0.10.76 and `openssl-sys` v0.9.112,
+  compiling changelogs for months of accumulated changes including an `aws-lc-sys` bump with CVE fixes,
+  so downstream users including Cargo can pick them up —
+  [rust-openssl/rust-openssl#2582](https://github.com/rust-openssl/rust-openssl/pull/2582)
+* Asked for benchmark numbers before making `target/` bit-for-bit deterministic
+  by swapping `HashMap` for ordered maps in dep-info handling,
+  a request from the reproducible-builds community —
+  [rust-lang/cargo#16693](https://github.com/rust-lang/cargo/issues/16693)
+
 ## 2026-03-09
 
 * Kept the beta branch clean:
