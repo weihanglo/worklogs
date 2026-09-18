@@ -1,5 +1,40 @@
 # Weekly summaries
 
+## 2026-03-23
+
+* Landed a fix for git dependencies pinned to non-standard refs such as Gerrit's `refs/changes/...`,
+  which Cargo missed once a lockfile existed on hosts without GitHub's fetch-by-commit fast path —
+  [rust-lang/cargo#16768](https://github.com/rust-lang/cargo/pull/16768),
+  [rust-lang/cargo#16767](https://github.com/rust-lang/cargo/issues/16767)
+* Continued shepherding `cargo clean` target-dir validation,
+  splitting the uncontroversial "target-dir is a file" check into its own PR and merging it
+  while the `CACHEDIR.TAG` check sits in FCP —
+  [rust-lang/cargo#16765](https://github.com/rust-lang/cargo/pull/16765),
+  [rust-lang/cargo#16712](https://github.com/rust-lang/cargo/pull/16712)
+* Tracked FCP for a new `frame-pointers` profile option,
+  letting projects get reliable stack traces for profilers from a profile setting instead of ad-hoc `RUSTFLAGS` —
+  [rust-lang/cargo#16742](https://github.com/rust-lang/cargo/pull/16742),
+  [rust-lang/cargo#15333](https://github.com/rust-lang/cargo/issues/15333)
+* Started reviewing a fix for `cargo rustdoc --output-format=json` not rebuilding
+  when two versions of the same crate are documented,
+  pointing the contributor at the per-unit build-dir layout as the coherent home for rustdoc outputs —
+  [rust-lang/cargo#16773](https://github.com/rust-lang/cargo/pull/16773),
+  [rust-lang/cargo#16291](https://github.com/rust-lang/cargo/issues/16291)
+* Contributed benchmark findings to the stabilization discussion for rustdoc's mergeable cross-crate info,
+  arguing against having Cargo hardlink per-crate docs into the final output:
+  a prototype took about a minute for 305 crates on APFS —
+  [rust-lang/rust#130676](https://github.com/rust-lang/rust/issues/130676),
+  [weihanglo/cargo#87](https://github.com/weihanglo/cargo/pull/87)
+* Kicked off a team discussion on supporting `target.'cfg(..)'.rustdocflags` for parity with `rustflags`,
+  raised by the cargo-semver-checks maintainer
+  after repeatedly debugging projects that pass `cargo check` but fail under rustdoc —
+  [rust-lang/cargo#16761](https://github.com/rust-lang/cargo/issues/16761)
+* Continued unstable SHA256 support in git2-rs,
+  landing the `Oid::as_bytes` semantics
+  and confirming libgit2's move to zero-padded SHA1 IDs stays compatible with the bindings —
+  [rust-lang/git2-rs#1206](https://github.com/rust-lang/git2-rs/pull/1206),
+  [libgit2/libgit2#7220](https://github.com/libgit2/libgit2/pull/7220)
+
 ## 2026-03-16
 
 * Fixed a 1.94 regression where git dependencies whose `.gitmodules` use SCP-like URLs failed to fetch.
