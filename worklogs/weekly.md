@@ -1,5 +1,40 @@
 # Weekly summaries
 
+## 2026-03-30
+
+* Coordinated the curl-sys recovery that shipped in Rust 1.94.1,
+  identifying the upstream curl change behind the FreeBSD certificate-validation failure
+  that had kept Cargo pinned on an old curl-sys since December —
+  [alexcrichton/curl-rust#632](https://github.com/alexcrichton/curl-rust/issues/632),
+  [rust-lang/cargo#16786](https://github.com/rust-lang/cargo/pull/16786),
+  [rust-lang/cargo#16787](https://github.com/rust-lang/cargo/pull/16787),
+  [rust-lang/rust#154343](https://github.com/rust-lang/rust/pull/154343),
+  [rust-lang/blog.rust-lang.org#1827](https://github.com/rust-lang/blog.rust-lang.org/pull/1827)
+* Fixed a Windows link failure in curl-rust that the curl-sys bump exposed in rust-lang/rust CI,
+  contributing the fix upstream and bumping Cargo to unblock the submodule sync —
+  [alexcrichton/curl-rust#643](https://github.com/alexcrichton/curl-rust/pull/643),
+  [rust-lang/cargo#16808](https://github.com/rust-lang/cargo/pull/16808),
+  [rust-lang/rust#154482](https://github.com/rust-lang/rust/pull/154482)
+* Started reviewing the migration of registry network operations to `async`,
+  which opens a path to HTTP backends beyond curl and starts sparse-registry requests sooner.
+  The first pass asked for the benchmark methodology behind the claimed speedup.
+  This would eventually toward a goal of dropping native dependency in Cargo —
+  [rust-lang/cargo#16745](https://github.com/rust-lang/cargo/pull/16745)
+* Contributed cache-key hygiene fixes to sccache, motivated by remote caching experiments at $WORK:
+  stopped hashing `CARGO_ENCODED_RUSTFLAGS`,
+  which often carries build-specific paths that defeat cache hits across checkouts —
+  [mozilla/sccache#2651](https://github.com/mozilla/sccache/pull/2651),
+  [mozilla/sccache#2652](https://github.com/mozilla/sccache/issues/2652),
+  [mozilla/sccache#2494](https://github.com/mozilla/sccache/issues/2494)
+* Diagnosed git dependency failures with `init.defaultBranch` set via `includeIf`,
+  tracing it to libgit2 skipping conditional includes, and marked it blocked on upstream —
+  [rust-lang/cargo#16751](https://github.com/rust-lang/cargo/issues/16751)
+* Weighed in on whether Cargo can require libcurl 7.68 or newer, which the async registry work wants,
+  arguing for not blocking on old tier-2 systems
+  and asking for a tracking issue on libcurl compatibility —
+  [#t-cargo > requiring curl 7.68?](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/curl.20on.20macOS/near/581149095),
+  [rust-lang/cargo#16783](https://github.com/rust-lang/cargo/issues/16783)
+
 ## 2026-03-23
 
 * Landed a fix for git dependencies pinned to non-standard refs such as Gerrit's `refs/changes/...`,
