@@ -1,5 +1,47 @@
 # Weekly summaries
 
+## 2026-04-27
+
+* Stabilized `build.warnings` after its FCP completed.
+  Users can now deny or hide lint warnings from config or `CARGO_BUILD_WARNINGS` in CI
+  without the cache invalidation that `RUSTFLAGS=-Dwarnings` causes.
+  This is a big leap toward sharing build caches when fixing warnings —
+  [rust-lang/cargo#16796](https://github.com/rust-lang/cargo/pull/16796),
+  [rust-lang/cargo#14802](https://github.com/rust-lang/cargo/issues/14802)
+* Started wiring SHA256 Git repository support into Cargo behind `-Zgit=sha256`,
+  keeping SHA1 and SHA256 databases side by side.
+  The end-to-end run flushed out two more libgit2 segfaults, both fixed upstream within a day —
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942),
+  [libgit2/libgit2#7227](https://github.com/libgit2/libgit2/pull/7227),
+  [libgit2/libgit2#7229](https://github.com/libgit2/libgit2/pull/7229)
+* Continued the `http_async` migration,
+  merging `.crate` downloads moving off `curl::Multi`
+  and creating FCP for making the `crates-io` crate HTTP-client agnostic,
+  a breaking change that removes the hard `curl` dependency for library users —
+  [rust-lang/cargo#16902](https://github.com/rust-lang/cargo/pull/16902),
+  [rust-lang/cargo#16912](https://github.com/rust-lang/cargo/pull/16912),
+  [rust-lang/cargo#16936](https://github.com/rust-lang/cargo/pull/16936),
+  [rust-lang/cargo#16845](https://github.com/rust-lang/cargo/issues/16845)
+* Merged the fix for `cargo clean --target-dir` erroring on a missing directory,
+  a regression from the March `CACHEDIR.TAG` validation —
+  [rust-lang/cargo#16934](https://github.com/rust-lang/cargo/pull/16934)
+* Pushed the `unused_dependencies` lint forward under `-Zcargo-lints`,
+  suggesting Cargo start dogfooding `-Zcargo-lints` on itself ahead of stabilization —
+  [rust-lang/cargo#16920](https://github.com/rust-lang/cargo/pull/16920),
+  [rust-lang/cargo#16930](https://github.com/rust-lang/cargo/pull/16930),
+  [rust-lang/cargo#16938](https://github.com/rust-lang/cargo/pull/16938)
+* Signed off on the FCP for the RFC allowing `default-features = false` when inheriting a workspace dependency,
+  a long-standing papercut for workspace users —
+  [rust-lang/rfcs#3945](https://github.com/rust-lang/rfcs/pull/3945),
+  [rust-lang/cargo#12162](https://github.com/rust-lang/cargo/issues/12162)
+* Completed the multi-file patch work in `bmwill/diffy` and prepared its 0.5 release,
+  fixing two fuzzer-found panics and documenting the public API along the way.
+  The maintainer published diffy 0.5.0 the same week —
+  [bmwill/diffy#71](https://github.com/bmwill/diffy/pull/71),
+  [bmwill/diffy#76](https://github.com/bmwill/diffy/pull/76)–[#78](https://github.com/bmwill/diffy/pull/78),
+  [bmwill/diffy#70](https://github.com/bmwill/diffy/issues/70)
+
 ## 2026-04-20
 
 * Completed the `-m` shorthand for `--manifest-path`,
