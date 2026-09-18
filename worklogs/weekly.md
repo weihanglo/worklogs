@@ -1,5 +1,32 @@
 # Weekly summaries
 
+## 2026-05-11
+
+* Continued the SHA256 work across the libgit2 stack,
+  releasing libgit2-sys on libgit2 1.9.3 and revising the git2 bindings to track that release,
+  so the Cargo integration can be tested end-to-end once git2 ships —
+  [rust-lang/git2-rs#1242](https://github.com/rust-lang/git2-rs/pull/1242),
+  [rust-lang/git2-rs#1247](https://github.com/rust-lang/git2-rs/pull/1247),
+  [rust-lang/git2-rs#1248](https://github.com/rust-lang/git2-rs/pull/1248),
+  [rust-lang/git2-rs#1206](https://github.com/rust-lang/git2-rs/pull/1206),
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939)
+* Completed the config-include relative path fixes,
+  so paths from an include one level up resolve to the right directory —
+  [rust-lang/cargo#16964](https://github.com/rust-lang/cargo/pull/16964),
+  [rust-lang/cargo#16957](https://github.com/rust-lang/cargo/pull/16957),
+  [rust-lang/cargo#16954](https://github.com/rust-lang/cargo/issues/16954)
+* Clarified that `.cargo-checksum.json` is not a security mechanism,
+  after the security response team asked for help with a stream of LLM-driven reports about it.
+  Took it to the team meeting and put the answer in the docs and in the generated file itself,
+  so future reports can be closed by pointing at it —
+  [#t-cargo > adding a comment on `.cargo-checksum.json`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/adding.20a.20comment.20on.20.60.2Ecargo-checksum.2Ejson.60),
+  [rust-lang/cargo#16966](https://github.com/rust-lang/cargo/pull/16966),
+  [rust-lang/cargo#16967](https://github.com/rust-lang/cargo/pull/16967)
+* Mentored a contributor fixing `-Zpublic-dependency` leaving stale artifacts when the flag is toggled,
+  then merged it —
+  [rust-lang/cargo#16965](https://github.com/rust-lang/cargo/pull/16965),
+  [rust-lang/cargo#16962](https://github.com/rust-lang/cargo/issues/16962)
+
 ## 2026-05-04
 
 * Prepared the min-publish-age RFC for FCP by revising its text directly,
