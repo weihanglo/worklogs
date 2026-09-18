@@ -1,5 +1,54 @@
 # Weekly summaries
 
+## 2026-07-27
+
+* Started the "scream test" for the new build-dir layout by enabling it by default on nightly,
+  so regressions surface before re-stabilization.
+  This also included some supported tools fixes to unblock the "scream tes" experiment —
+  [rust-lang/cargo#17258](https://github.com/rust-lang/cargo/pull/17258),
+  [rust-lang/rust#159857](https://github.com/rust-lang/rust/pull/159857),
+  [rust-lang/rustc-perf#2509](https://github.com/rust-lang/rustc-perf/pull/2509)
+* Shipped the libgit2 1.9.5 and 1.9.6 security fixes to Cargo users,
+  covering credentials leaking to redirected hosts and several memory-safety CVEs —
+  [rust-lang/git2-rs#1302](https://github.com/rust-lang/git2-rs/pull/1302),
+  [rust-lang/git2-rs#1304](https://github.com/rust-lang/git2-rs/pull/1304),
+  [rust-lang/git2-rs#1305](https://github.com/rust-lang/git2-rs/pull/1305),
+  [rust-lang/cargo#17259](https://github.com/rust-lang/cargo/pull/17259)
+* Found that `--remap-path-scope=object` leaks un-remapped source paths into dylib and proc-macro metadata,
+  while experimenting with caching byte-identical artifacts on top of `-Ztrim-paths`.
+  The compiler team confirmed metadata must keep local paths for diagnostics,
+  so the rustc book now documents the limitation —
+  [rust-lang/rust#159621](https://github.com/rust-lang/rust/issues/159621),
+  [rust-lang/rust#159690](https://github.com/rust-lang/rust/pull/159690)
+* Contributed `clang-cl.exe` support for trim-paths remap flags to cc-rs,
+  so Windows users of the LLVM toolchain no longer expose checkout paths in C objects,
+  respecting privacy and increasing reproducibility —
+  [rust-lang/cc-rs#1799](https://github.com/rust-lang/cc-rs/pull/1799)
+* Filed the rustc bug that `--emit KIND=PATH` cannot handle commas in paths,
+  now the hard blocker for stabilizing `-Zrustdoc-depinfo`,
+  since `cargo doc` passes an absolute dep-info path under the target directory —
+  [rust-lang/rust#159743](https://github.com/rust-lang/rust/issues/159743),
+  [rust-lang/cargo#17020](https://github.com/rust-lang/cargo/pull/17020)
+* Contributed a prior-art survey (pnpm, Deno, Dependabot, VS Code)
+  to the default-cooldown discussion for `min-publish-age`,
+  proposing to match crates.io's 72-hour deletion window for consistency —
+  [rust-lang/cargo#17254](https://github.com/rust-lang/cargo/issues/17254)
+* Landed a batch of git source changes preparing the migration to CLI git fetching,
+  and raised the question of Cargo's minimum supported Git version,
+  leadin to the PR adding support of version detection for better compatibility  —
+  [rust-lang/cargo#17243](https://github.com/rust-lang/cargo/pull/17243),
+  [rust-lang/cargo#17252](https://github.com/rust-lang/cargo/pull/17252),
+  [rust-lang/cargo#17253](https://github.com/rust-lang/cargo/pull/17253)
+* Landed two lint-system fixes ahead of stabilization:
+  bounding the `unused_dependencies` traversal that could make Cargo retain over 100 GiB on large workspaces,
+  and removing the `new_implicit_minimum_version_req` lint after concerns raised on Zulip —
+  [rust-lang/cargo#17251](https://github.com/rust-lang/cargo/pull/17251),
+  [rust-lang/cargo#17249](https://github.com/rust-lang/cargo/pull/17249)
+* Laid out the remaining blockers for stabilizing `resolver.feature-unification = "workspace"`
+  when a user of a 100+ member workspace offered to help,
+  and the contributor picked up the test work —
+  [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774)
+
 ## 2026-07-20
 
 * Closed a long-standing reproducible-builds gap in `-Ztrim-paths`:
