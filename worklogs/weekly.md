@@ -1,5 +1,41 @@
 # Weekly summaries
 
+## 2026-09-14
+
+* Started implementing the consumption side of pre-release version pinning.
+  `cargo update --precise <prerelease>` could write a pre-release into the lockfile,
+  but every subsequent build silently re-resolved it away.
+  Pinned pre-releases are now honored by every command that reads the lockfile.
+  At $WORK we would like to leverage this —
+  [rust-lang/cargo#17464](https://github.com/rust-lang/cargo/pull/17464),
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290)
+* Posted the call for testing for `-Ztrim-paths` ahead of stabilization,
+  asking nightly users for real-world reports of leaked paths and of the debugging experience —
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137#issuecomment-5607218160),
+  [#t-cargo > stabilization plan for `-Ztrim-paths`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/stabilization.20plan.20for.20.60-Ztrim-paths.60/with/620855966)
+* Continued the FCP on defaulting Git fetches to the Git CLI.
+  Raised a concern that a dynamically detected default no longer fits a boolean `net.git-fetch-with-cli`,
+  since tools such as nextest need `cargo config get` to reflect the backend actually in use;
+  resolved by an explicit `auto-detect` value —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329)
+* Continued reviewing manifest support for `feature-documentation`,
+  a `doc` key on feature tables gated under the existing `feature-metadata` unstable feature —
+  [rust-lang/cargo#17447](https://github.com/rust-lang/cargo/pull/17447),
+  [rust-lang/cargo#17445](https://github.com/rust-lang/cargo/issues/17445)
+* Reviewed and merged tests pinning how `resolver.feature-unification = "workspace"`
+  interacts with `default-members`, `--exclude`, and resolver versions,
+  one of the stabilization blockers listed in July.
+  This evolved into a community discussion on Zulip that we might need to 
+  reworkd on the semantic of the `"workspace"` unification option —
+  [rust-lang/cargo#17466](https://github.com/rust-lang/cargo/pull/17466),
+  [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774)
+* Triaged a report that `OUT_DIR` is also set when running binaries, contradicting the docs.
+  Confirmed it started in 1.77 with an older build-script change,
+  classified it as an accidental stable-to-stable regression,
+  and nominated it for team discussion —
+  [rust-lang/cargo#17456](https://github.com/rust-lang/cargo/issues/17456),
+  [rust-lang/cargo#13204](https://github.com/rust-lang/cargo/pull/13204)
+
 ## 2026-09-07
 
 * Wrote a welcome blogpost for Dongpo Liu and Ross Sullivan to the Cargo team on Inside Rust blog.
