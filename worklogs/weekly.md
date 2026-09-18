@@ -1,5 +1,40 @@
 # Weekly summaries
 
+## 2026-05-04
+
+* Prepared the min-publish-age RFC for FCP by revising its text directly,
+  tightening semantics and scope so the Cargo team could propose FCP the same week.
+  This gives users a knob to wait out freshly published versions,
+  a mitigation for supply chain attacks that rely on immediate adoption —
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923),
+  [rust-lang/cargo#15973](https://github.com/rust-lang/cargo/issues/15973)
+* Fixed `[env]` relative paths resolving against the wrong directory
+  when the same variable is shadowed across config-include files,
+  which matters for anyone layering shared config through `include`,
+  `include` is a thing wanted at $WORK —
+  [rust-lang/cargo#16957](https://github.com/rust-lang/cargo/pull/16957),
+  [rust-lang/cargo#16954](https://github.com/rust-lang/cargo/issues/16954)
+* Proposed an alternative in the Pre-RFC on bounding Cargo's upward config discovery,
+  which tool wrappers like Pixi want so parent `.cargo/config.toml` files stop leaking into builds:
+  a plain `config-discovery = false` key combined with the now-stable `include`,
+  instead of a new search-ceiling primitive —
+  [Pre-RFC: bound Cargo's implicit upward discovery for config.toml files](https://internals.rust-lang.org/t/pre-rfc-proposal-bound-cargos-implicit-upward-discovery-for-config-toml-files/24210/9)
+* Tracked the `build-dir` layout v2 stabilization FCP to completion,
+  then blocked the merge with a formal concern until rustc's bootstrap is switched over,
+  so the stabilization does not break the compiler's own build —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/rust#155439](https://github.com/rust-lang/rust/pull/155439),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010)
+* Completed FCP and merged making the `crates-io` crate HTTP-client agnostic,
+  so downstream tools embedding it can bring their own HTTP stack,
+  one step toward Cargo's own async HTTP migration —
+  [rust-lang/cargo#16936](https://github.com/rust-lang/cargo/pull/16936),
+  [rust-lang/cargo#16845](https://github.com/rust-lang/cargo/issues/16845)
+* Merged deny-by-default `text_direction_codepoint_in_{comment,literal}` manifest lints,
+  mirroring rustc's Trojan Source protections in `Cargo.toml` —
+  [rust-lang/cargo#16950](https://github.com/rust-lang/cargo/pull/16950),
+  [rust-lang/cargo#16452](https://github.com/rust-lang/cargo/pull/16452)
+
 ## 2026-04-27
 
 * Stabilized `build.warnings` after its FCP completed.
