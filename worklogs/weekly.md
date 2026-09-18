@@ -1,5 +1,27 @@
 # Weekly summaries
 
+## 2026-07-06
+
+* Completed the 1.96.1 follow-through,
+  replacing the temporary vendored `libssh2-sys` patch with the official release
+  on master and the 1.97 beta —
+  [rust-lang/cargo#17152](https://github.com/rust-lang/cargo/pull/17152),
+  [rust-lang/cargo#17153](https://github.com/rust-lang/cargo/pull/17153),
+  [rust-lang/cargo#17170](https://github.com/rust-lang/cargo/pull/17170)
+* Reviewed and merged a series of Cargo performance improvements found while profiling bors and Zed builds,
+  about 4% wall time off `cargo test --no-run` from faster hashing alone.
+  Short-lived invocations from IDEs and CI benefit the most —
+  [rust-lang/cargo#17169](https://github.com/rust-lang/cargo/pull/17169),
+  [rust-lang/cargo#17180](https://github.com/rust-lang/cargo/pull/17180),
+  [rust-lang/cargo#17178](https://github.com/rust-lang/cargo/pull/17178),
+  [rust-lang/cargo#17177](https://github.com/rust-lang/cargo/pull/17177)
+* Released `jobserver` 0.1.35, the crate behind Cargo's and `cc`'s build parallelism,
+  after requiring a reverse-dependency analysis to justify raising its MSRV to 1.85.
+  This drops stale duplicate crates from many downstream dependency trees —
+  [rust-lang/jobserver-rs#120](https://github.com/rust-lang/jobserver-rs/pull/120),
+  [rust-lang/jobserver-rs#122](https://github.com/rust-lang/jobserver-rs/pull/122),
+  [rust-lang/jobserver-rs#123](https://github.com/rust-lang/jobserver-rs/pull/123)
+
 ## 2026-06-29
 
 * Coordinated the Cargo side of the Rust 1.96.1 point release,
