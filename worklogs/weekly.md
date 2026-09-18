@@ -1,5 +1,47 @@
 # Weekly summaries
 
+## 2026-04-13
+
+* Started upstreaming the multi-file patch work from the `diffy` fork into the original crate,
+  after the maintainer agreed to take the changes rather than see a competing crate.
+  Split the fork's 43 layered pull requests into reviewable pieces; fourteen landed within the week.
+  This is groundwork for Cargo patch workflows spanning multiple files —
+  [bmwill/diffy#43](https://github.com/bmwill/diffy/issues/43),
+  [bmwill/diffy#44](https://github.com/bmwill/diffy/pull/44)–[#61](https://github.com/bmwill/diffy/pull/61),
+  [rust-lang/cargo#4648](https://github.com/rust-lang/cargo/issues/4648)
+* Created FCP to stabilize build-dir layout v2.
+  Although technically a two-way door, the change is disruptive enough to warrant formal team sign-off.
+  Also merged a follow-up fix for `rustc-build-sysroot` breaking on the new layout —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/cargo#16855](https://github.com/rust-lang/cargo/pull/16855),
+  [rust-lang/cargo#16854](https://github.com/rust-lang/cargo/issues/16854)
+* Shepherded a nightly regression from the async registry refactor
+  that panicked on any Git dependency update (reported via diesel) —
+  [rust-lang/cargo#16847](https://github.com/rust-lang/cargo/pull/16847),
+  [rust-lang/cargo#16860](https://github.com/rust-lang/cargo/issues/16860),
+  [rust-lang/rust#155048](https://github.com/rust-lang/rust/issues/155048),
+  [rust-lang/cargo#16861](https://github.com/rust-lang/cargo/pull/16861)
+* Created FCP for `-m` as a shorthand of `--manifest-path`.
+  The team had agreed in the weekly meeting —
+  [rust-lang/cargo#16858](https://github.com/rust-lang/cargo/pull/16858),
+  [rust-lang/cargo#16726](https://github.com/rust-lang/cargo/issues/16726)
+* Completed `target.'cfg(..)'.rustdocflags` support, at parity with `rustflags`,
+  removing a sharp edge cargo-semver-checks users hit when `--cfg` flags silently did not reach rustdoc —
+  [rust-lang/cargo#16761](https://github.com/rust-lang/cargo/issues/16761),
+  [rust-lang/cargo#16846](https://github.com/rust-lang/cargo/pull/16846)
+* Caught a behavior-breaking fix for `cargo publish` reporting gitignored files as uncommitted
+  when `package.include` is set,
+  which would have silently dropped files users explicitly include.
+  Steered the reporter to separate the distinct cases before any fix —
+  [rust-lang/cargo#16864](https://github.com/rust-lang/cargo/pull/16864),
+  [rust-lang/cargo#16872](https://github.com/rust-lang/cargo/issues/16872),
+  [rust-lang/cargo#16547](https://github.com/rust-lang/cargo/issues/16547)
+* Reviewed the RFC for a minimum publish age ("cooldown") on dependency versions,
+  a supply-chain mitigation most other package ecosystems already offer,
+  arguing for keeping every knob expressible in Cargo config rather than one-off CLI flags —
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923),
+  [rust-lang/cargo#15973](https://github.com/rust-lang/cargo/issues/15973)
+
 ## 2026-04-06
 
 * Merged the large async refactor of Cargo's registry network operations,
