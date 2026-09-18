@@ -1,5 +1,46 @@
 # Weekly summaries
 
+## 2026-08-24
+
+* Merged the change enabling `-Zembed-metadata=no` by default on nightly Cargo,
+  after reviewing it over several weeks.
+  Crate metadata is no longer duplicated into `.rlib` files,
+  which shrinks `target/` substantially for every nightly user.
+  This help Rust Project start the testing process to collect feedback
+  for this feature's stabilization —
+  [rust-lang/cargo#17267](https://github.com/rust-lang/cargo/pull/17267),
+  [rust-lang/cargo#17374](https://github.com/rust-lang/cargo/pull/17374),
+  [rust-lang/blog.rust-lang.org#1910](https://github.com/rust-lang/blog.rust-lang.org/pull/1910)
+* Merged the re-stabilization of the new build-dir layout.
+  Helped the regression mitigations which had baked on nightly for two weeks without reports
+  and most well-known tools had already migrated —
+  [rust-lang/cargo#17354](https://github.com/rust-lang/cargo/pull/17354),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010)
+* Landed the new `build.fingerprint` config,
+  which turns `-Zchecksum-freshness` from an on/off switch into a config field (`fingerprint = "content"`),
+  a step toward stabilizing checksum-based rebuild detection for filesystems with unreliable mtimes.
+  Suggested leaving room for an `"auto"` value so the default is not locked to mtime —
+  [rust-lang/cargo#17382](https://github.com/rust-lang/cargo/pull/17382),
+  [rust-lang/cargo#14136](https://github.com/rust-lang/cargo/issues/14136)
+* Shipped the libgit2 1.9.7 security update and released as `libgit2-sys 0.18.8` —
+  [rust-lang/git2-rs#1310](https://github.com/rust-lang/git2-rs/pull/1310)
+* Reviewed the fix making Cargo's `git gc` work under `safe.bareRepository=explicit`
+  Git 3.0 will enforce this setting,
+  and without the fix Cargo silently reinitializes its whole git database on the next fetch.
+  Good to have this as a preparation of Git 3.0 release in later this year —
+  [rust-lang/cargo#17370](https://github.com/rust-lang/cargo/pull/17370),
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329)
+* Bumped `cc` to 1.4.3 in rustc bootstrap and Miri
+  so C dependencies get path remapping for free,
+  This is a prerequisite for the `-Ztrim-paths` bootstrap integration —
+  [rust-lang/rust#161260](https://github.com/rust-lang/rust/pull/161260),
+  [rust-lang/rust#161689](https://github.com/rust-lang/rust/pull/161689),
+  [rust-lang/rust#161049](https://github.com/rust-lang/rust/pull/161049)
+* Started digging into why pre-release versions pinned via `cargo update --precise`
+  are silently replaced on the next build.
+  Traced it to the lack of lockfile consumption path in the resolver —
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290)
+
 ## 2026-08-17
 
 * Started moving rustc bootstrap onto Cargo's `-Ztrim-paths`,
