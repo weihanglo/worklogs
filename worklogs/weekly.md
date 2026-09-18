@@ -1,5 +1,42 @@
 # Weekly summaries
 
+## 2026-06-29
+
+* Coordinated the Cargo side of the Rust 1.96.1 point release,
+  shipping three `libssh2` CVE fixes and the registry networking retry fix to stable users
+  without waiting for 1.97 —
+  [rust-lang/cargo#17140](https://github.com/rust-lang/cargo/pull/17140),
+  [rust-lang/cargo#17131](https://github.com/rust-lang/cargo/pull/17131),
+  [rust-lang/rust#158331](https://github.com/rust-lang/rust/pull/158331)
+* Fixed inter-process file locking on Solaris for `-Zfine-grain-locking`,
+  closing the last gap so 1.98 nightly does not silently lose cross-process exclusion
+  on platforms without `flock` —
+  [rust-lang/cargo#17128](https://github.com/rust-lang/cargo/pull/17128),
+  [rust-lang/cargo#17084](https://github.com/rust-lang/cargo/issues/17084)
+* Kicked off design questions on how the newly stabilized `build.warnings`
+  should interact with rustc lints that deliberately ignore `-Dwarnings`, such as `linker_messages`,
+  raised by the release team days before 1.97 shipped with both in the announcement.
+  Suggested a short-term carve-out while a general mechanism across rustc, clippy, and Cargo lints is designed —
+  [rust-lang/cargo#17142](https://github.com/rust-lang/cargo/issues/17142)
+* Kicked off the team-wide review of Cargo's linting system ahead of its stabilization FCP,
+  proposing to run the FCP as a per-lint sign-off sheet borrowed from Clippy's review checklist.
+  Flagged that the lint docs never define what MSRV means for a lint, fixed the following week —
+  [#t-cargo > Reviewing the linting system](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Reviewing.20the.20linting.20system/near/606840965),
+  [rust-lang/cargo#17184](https://github.com/rust-lang/cargo/pull/17184)
+* Started reviewing a resolver fix from a uv maintainer
+  that stops `cargo update -p` from churning unrelated dependency edges,
+  a long-standing annoyance for lockfile-heavy workspaces —
+  [rust-lang/cargo#17148](https://github.com/rust-lang/cargo/pull/17148),
+  [rust-lang/cargo#5529](https://github.com/rust-lang/cargo/issues/5529)
+* Reviewed and merged `-Zhint-msrv`, which forwards `package.rust-version` to rustc
+  so future compiler lints can warn about library usage newer than the declared MSRV —
+  [rust-lang/cargo#17106](https://github.com/rust-lang/cargo/pull/17106)
+* Explained on Zulip why `target/debug/deps` keeps a copy of every executable:
+  it is Cargo's private build cache, and on Linux the uplifted binary is a hardlink,
+  so the apparent duplication costs no disk —
+  [#t-cargo > Question: purpose of executable copy in `deps`?](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Question.3A.20purpose.20of.20executable.20copy.20in.20.60deps.60.3F/near/606537864),
+  [rust-lang/cargo#15823](https://github.com/rust-lang/cargo/issues/15823)
+
 ## 2026-06-22
 
 * Completed `-Zmin-publish-age` (RFC 3923), now merged as an unstable feature.
