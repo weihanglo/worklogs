@@ -1,5 +1,54 @@
 # Weekly summaries
 
+## 2026-07-20
+
+* Closed a long-standing reproducible-builds gap in `-Ztrim-paths`:
+  C dependencies kept leaking absolute build paths even when the Rust side was trimmed.
+  Contributed the fix to the `cc` crate,
+  so every build script in the world using it gets the remapping for free,
+  a prerequisite for rustc bootstrap adopting trim-paths —
+  [rust-lang/cc-rs#1794](https://github.com/rust-lang/cc-rs/pull/1794),
+  [rust-lang/cc-rs#593](https://github.com/rust-lang/cc-rs/issues/593),
+  [rust-lang/cargo#17221](https://github.com/rust-lang/cargo/pull/17221),
+  [rust-lang/cargo#17223](https://github.com/rust-lang/cargo/pull/17223),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137)
+* Merged dropping proc-macro dependencies from rustc `-L` arguments,
+  shortening search paths about 16% on Zed under the new build-dir layout,
+  and identified rustc wrappers such as sccache as the remaining blocker for the beta bootstrap bump —
+  [rust-lang/cargo#17236](https://github.com/rust-lang/cargo/pull/17236)
+* Shepherded a `cargo test --timings` regression since 1.95,
+  where zero-second doc-test units cluttered the report, to a merged fix —
+  [rust-lang/cargo#17212](https://github.com/rust-lang/cargo/issues/17212),
+  [rust-lang/cargo#17238](https://github.com/rust-lang/cargo/pull/17238)
+* Shepherded the fix making `-Zsbom` outputs part of unit fingerprints,
+  so turning on `CARGO_BUILD_SBOM=true` for an existing build actually produces the SBOM files.
+  A step toward RFC stabilization —
+  [rust-lang/cargo#15695](https://github.com/rust-lang/cargo/issues/15695),
+  [rust-lang/cargo#17216](https://github.com/rust-lang/cargo/pull/17216)
+* Started reviewing the built-in `debug` profile,
+  the first step of the `dev`/`debug` split agreed at the team sync
+  so `dev` can later favor faster builds without breaking debugger workflows —
+  [rust-lang/cargo#17214](https://github.com/rust-lang/cargo/pull/17214),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
+* Merged disabling incremental compilation by default when `CI` is set,
+  sparing CI users wasted cache serialization and bloated caches —
+  [rust-lang/cargo#17220](https://github.com/rust-lang/cargo/pull/17220),
+  [rust-lang/cargo#11853](https://github.com/rust-lang/cargo/issues/11853)
+* Reviewed and merged the Cargo repository re-organization
+  that flattens `src/cargo` into `src` and regroups modules by domain,
+  flagging that `workspace` risks becoming the new catch-all `core`
+  This remove long-standing readability and complexity issue in cargo codebase —
+  [rust-lang/cargo#17230](https://github.com/rust-lang/cargo/pull/17230),
+  [rust-lang/cargo#17231](https://github.com/rust-lang/cargo/pull/17231)
+* Got `futures` 0.3.33 released with the `FuturesUnordered::IntoIter` memory leak fix
+  that had sat merged for a month.
+  Tracking down the release owner also got `rust-lang-owner` onto every futures crate
+  and trusted publishing configured for futures-rs,
+  so the next release does not hinge on one person
+  The fix is a big fix that at $WORK people want —
+  [#wg-async > futures-rs 0.3.33?](https://rust-lang.zulipchat.com/#narrow/channel/187312-wg-async/topic/.E2.9C.94.20futures-rs.200.2E3.2E33.3F/near/611129864),
+  [rust-lang/futures-rs#3005](https://github.com/rust-lang/futures-rs/pull/3005),
+  [rust-lang/team#2594](https://github.com/rust-lang/team/pull/2594)
 ## 2026-07-13
 
 * Merged the `build-dir` layout v2 stabilization after its FCP, crater run, and call for testing,
