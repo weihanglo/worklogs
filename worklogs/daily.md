@@ -1,5 +1,24 @@
 # Daily worklogs
 
+## 2026-11-27
+
+* RFC reviews
+  * Merged https://github.com/rust-lang/rfcs/pull/4016#pullrequestreview-6092813613
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/17819#pullrequestreview-6089678103
+  * Commented https://github.com/rust-lang/git2-rs/pull/1360#issuecomment-7221771871
+  * Merged https://github.com/rust-lang/git2-rs/pull/1343#pullrequestreview-6090861757
+  * Merged https://github.com/rust-lang/git2-rs/pull/1344#pullrequestreview-6090884041
+  * Merged https://github.com/rust-lang/git2-rs/pull/1345#pullrequestreview-6093084293
+  * Commented https://github.com/rust-lang/git2-rs/pull/1353#issuecomment-7227611266
+  * Merged https://github.com/rust-lang/cargo/pull/17822#pullrequestreview-6093336806
+* PR submissions
+  * Merged https://github.com/rust-lang/git2-rs/pull/1363
+  * Created https://github.com/rust-lang/cargo/pull/17823
+  * Created https://github.com/rust-lang/rust/pull/166680
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/474880-t-compiler.2Fbackports/topic/.23163910.3A.20beta-nominated/near/644227486
+
 ## 2026-11-26
 
 * Issue triages
