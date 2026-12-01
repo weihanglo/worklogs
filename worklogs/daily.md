@@ -1,5 +1,18 @@
 # Daily worklogs
 
+## 2026-12-01
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/14001#issuecomment-7314608383
+* FCP reviews
+  * Created https://github.com/rust-lang/cargo/pull/17533#issuecomment-7313501970
+* PR submissions
+  * Commented https://github.com/rust-lang/rust/pull/166870#issuecomment-7312728037
+  * Updated https://github.com/rust-lang/cargo/pull/17533
+  * Created https://github.com/rust-lang/cargo/pull/17837
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/435869-goals/topic/Target.20directory.20size.20reduction.20.28goals.23830.29/near/645097967
+
 ## 2026-11-30
 
 * PR reviews
