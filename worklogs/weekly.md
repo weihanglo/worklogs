@@ -1,5 +1,53 @@
 # Weekly summaries
 
+## 2026-11-23
+
+* Finished moving config loading into `cargo-util-config`:
+  `--config` arguments and config files now merge through one layer mechanism,
+  `cargo config get --merged=no` lists layers in precedence order,
+  and the `ConfigLoader` API is exposed so third-party tools get Cargo's exact discovery and merge semantics.
+  Fixed two latent merge bugs the move uncovered along the way —
+  [rust-lang/cargo#17781](https://github.com/rust-lang/cargo/pull/17781),
+  [rust-lang/cargo#17780](https://github.com/rust-lang/cargo/pull/17780),
+  [rust-lang/cargo#17775](https://github.com/rust-lang/cargo/pull/17775),
+  [rust-lang/cargo#17766](https://github.com/rust-lang/cargo/pull/17766)
+* Fielded the first pushback on the `dev` profile debuginfo change.
+  Asked for it to be filed as its own issue, then proposed ways to make the new default discoverable:
+  an accurate `Finished` line, IDE debug actions defaulting to the `debug` profile,
+  and a blog post with the migration path,
+  while holding that the default itself should stay —
+  [rust-lang/cargo#17788](https://github.com/rust-lang/cargo/issues/17788),
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518)
+* Opened the next phase of dropping libgit2:
+  a plan to run git checkouts through the Git CLI as fetches already do,
+  for parallel checkout speed and SHA256 repositories with no extra binding work.
+  Split the 2,000-line git module into per-backend files to make room for it —
+  [rust-lang/cargo#17758](https://github.com/rust-lang/cargo/issues/17758),
+  [rust-lang/cargo#17789](https://github.com/rust-lang/cargo/pull/17789),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227)
+* Traced frequent windows-gnu failures in Cargo's CI to the parallel frontend's new nightly default,
+  bringing the stack-overflow data to t-compiler so the rollout gets fixed rather than worked around
+  This helped upstream to be more confident about making parallel frontend stable —
+  [#t-compiler > Enabling the parallel frontend by default on nightly](https://rust-lang.zulipchat.com/#narrow/channel/131828-t-compiler/topic/Enabling.20the.20parallel.20frontend.20by.20default.20on.20nightly/near/642238177)
+* Summarized the Cargo team's remaining concerns for moving the Cargo repository from a submodule to a Josh subtree,
+  such as issue references in imported history, CI coverage across channels, and review authority,
+  ahead of the team meeting,
+  and reviewed the stable-toolchain Cargo test job in rust-lang/rust that the move needs first —
+  [#t-cargo > Turning cargo into a subtree](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Turning.20cargo.20into.20a.20subtree/near/641068351),
+  [rust-lang/rust#166238](https://github.com/rust-lang/rust/pull/166238)
+* Wrote the threat model for crabshell,
+  the build-script working group's prototype for running build scripts confined to the access they declare,
+  so the project states what it protects against before the design hardens —
+  [celinval/crabshell#6](https://github.com/celinval/crabshell/pull/6)
+* Landed a git2-rs soundness fix making `Diff` not `Send`, since it borrows a `Repository` that cannot cross threads,
+  and a fix for custom transport factories losing their error messages —
+  [rust-lang/git2-rs#1342](https://github.com/rust-lang/git2-rs/pull/1342),
+  [rust-lang/git2-rs#1349](https://github.com/rust-lang/git2-rs/pull/1349)
+* Accepted a scoped fix for a 2023 Windows papercut,
+  `cargo install --git` failing with "path too long", by enabling `core.longpaths` on Cargo's checkouts —
+  [rust-lang/cargo#13020](https://github.com/rust-lang/cargo/issues/13020),
+  [rust-lang/cargo#17752](https://github.com/rust-lang/cargo/pull/17752)
+
 ## 2026-11-16
 
 * Shepherded Cargo's configuration layer into its own `cargo-util-config` crate,
