@@ -1,5 +1,70 @@
 # Monthly summaries
 
+## 2026-05
+
+* Drove RFC 3923 `min-publish-age` from draft to implementation within the month.
+  Revised the RFC text directly so the team could propose FCP,
+  and the day after it merged started `-Zmin-publish-age`,
+  putting the cooldown policy in the resolver
+  and auditing every other version-selection site for whether it applies.
+  The groundwork also lifted yank handling out of `Source`,
+  making resolver policy more versatile for later work.
+  Users get a knob to wait out freshly published versions,
+  the mitigation for supply chain attacks that rely on immediate adoption —
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923),
+  [rust-lang/cargo#15973](https://github.com/rust-lang/cargo/issues/15973),
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012),
+  [rust-lang/cargo#17014](https://github.com/rust-lang/cargo/pull/17014),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009).
+* Completed unstable SHA256 support in git2-rs after four months of iteration
+  and shipped it in git2 0.21.0.
+  The public API stays additive until libgit2 v2 stabilizes it upstream,
+  and chasing flaky CI uncovered a libgit2 bug producing wrong SHA-256 digests under concurrent hashing,
+  fixed upstream.
+  Posted the Cargo-side status:
+  the remaining blocker is that the integration would force Cargo to always vendor libgit2,
+  queued for Rust All Hands.
+  Also reviewed and merged a run of soundness fixes for undefined behavior in the same release —
+  [rust-lang/git2-rs#1206](https://github.com/rust-lang/git2-rs/pull/1206),
+  [rust-lang/git2-rs#1250](https://github.com/rust-lang/git2-rs/pull/1250),
+  [rust-lang/git2-rs#1254](https://github.com/rust-lang/git2-rs/pull/1254),
+  [rust-lang/git2-rs#1241](https://github.com/rust-lang/git2-rs/pull/1241),
+  [rust-lang/git2-rs#1256](https://github.com/rust-lang/git2-rs/pull/1256),
+  [libgit2/libgit2#7266](https://github.com/libgit2/libgit2/pull/7266),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942),
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939).
+* Held the build-dir layout v2 stabilization to its gate:
+  after the FCP completed,
+  blocked the merge with a formal concern until rustc's own bootstrap was switched over,
+  then approved that switch once miri, compiletest, rustfmt, and cranelift had signed off.
+  The compiler's own build must not break the week the layout ships —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/rust#155439](https://github.com/rust-lang/rust/pull/155439),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010).
+* Mentored a contributor through fixing `-Zpublic-dependency` leaving stale artifacts when the flag is toggled,
+  then merged it —
+  [rust-lang/cargo#16965](https://github.com/rust-lang/cargo/pull/16965),
+  [rust-lang/cargo#16962](https://github.com/rust-lang/cargo/issues/16962).
+* Fixed config `include` resolving relative paths against the wrong directory,
+  both for `[env]` tables shadowed across included files and for includes one level up.
+  Also proposed a plain `config-discovery = false` key
+  in the Pre-RFC on bounding upward config discovery,
+  which tool wrappers like Pixi want,
+  instead of a new search-ceiling primitive.
+  Layered shared config through `include` is a setup $WORK relies on —
+  [rust-lang/cargo#16957](https://github.com/rust-lang/cargo/pull/16957),
+  [rust-lang/cargo#16964](https://github.com/rust-lang/cargo/pull/16964),
+  [rust-lang/cargo#16954](https://github.com/rust-lang/cargo/issues/16954),
+  [Pre-RFC: bound Cargo's implicit upward discovery for config.toml files](https://internals.rust-lang.org/t/pre-rfc-proposal-bound-cargos-implicit-upward-discovery-for-config-toml-files/24210/9).
+* Handled two security-adjacent threads:
+  settled with the security response team that `.cargo-checksum.json` is not a security mechanism,
+  putting the answer in the docs and the generated file
+  so a stream of LLM-driven reports can be closed by pointing at it,
+  and merged deny-by-default manifest lints mirroring rustc's Trojan Source protections —
+  [#t-cargo > adding a comment on `.cargo-checksum.json`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/adding.20a.20comment.20on.20.60.2Ecargo-checksum.2Ejson.60),
+  [rust-lang/cargo#16966](https://github.com/rust-lang/cargo/pull/16966),
+  [rust-lang/cargo#16950](https://github.com/rust-lang/cargo/pull/16950).
+
 ## 2026-04
 
 * Reviewed and landed the async refactor of Cargo's registry networking
