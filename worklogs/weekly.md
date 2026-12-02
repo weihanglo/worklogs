@@ -1,5 +1,33 @@
 # Weekly summaries
 
+## 2026-10-05
+
+* Completed FCP and merged making the Git CLI Cargo's default fetch backend when `git` is present,
+  falling back to libgit2 otherwise.
+  Users get their own git config, credentials, and proxies for free and faster fetches,
+  and Cargo takes its first concrete step toward dropping the libgit2 and curl dependencies —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227)
+* Opened the Cargo-side stabilization report for `-Zembed-metadata`, 
+  this could reduce the target directory size a lot,
+  though need to figure out the backward compatibility story around rlib artifacts —
+  [rust-lang/cargo#17533](https://github.com/rust-lang/cargo/pull/17533),
+  [rust-lang/cargo#15495](https://github.com/rust-lang/cargo/issues/15495)
+* Landed `-Zmem-stats`, a peak-memory table per build unit in `--timings`,
+  giving the team data for tackling OOM-prone parallel builds instead of guessing —
+  [rust-lang/cargo#17531](https://github.com/rust-lang/cargo/pull/17531),
+  [rust-lang/cargo#17520](https://github.com/rust-lang/cargo/issues/17520)
+* Landed and backported to 1.100 beta the fix for `[target.<tuple>]` config keys containing a dot,
+  which had silently dropped settings such as rustflags for those targets —
+  [rust-lang/cargo#17536](https://github.com/rust-lang/cargo/pull/17536),
+  [rust-lang/cargo#15901](https://github.com/rust-lang/cargo/issues/15901),
+  [rust-lang/rust#163518](https://github.com/rust-lang/rust/pull/163518)
+* Unblocked a rust-analyzer slowdown:
+  Cargo's rustup-proxy bypass skipped absolute `RUSTUP_TOOLCHAIN` paths, which rust-analyzer always sets.
+  Dug up why Cargo bailed on path overrides
+  and accepted extending the fast path now that rustup dropped relative paths years ago —
+  [rust-lang/cargo#17496](https://github.com/rust-lang/cargo/issues/17496)
+
 ## 2026-09-28
 
 * Helped and facilitated the position of the full-time Maintainer in Residence for Scott Schafer for the Cargo project.
