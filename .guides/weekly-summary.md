@@ -34,18 +34,16 @@ For each PR, use `gh pr view <PR-URL>` (add `--comments` or `--diff` if needed):
 - Fixes user-facing bugs or security issues
 - Beta backports (shows urgency)
 - Project Goal reviews and proposals
+- Team-lead work: welcome posts, working groups and subteams, moderation, ownership changes
+  (lead with team health or capacity, not the mechanism)
 
-**Include with TODO prefix:**
-
-- Version bumps, changelog updates (unless security critical)
-- Refactoring without clear user benefit
-- Test infrastructure (unless critical)
-- Minor cleanups, typo fixes
-
-**Skip:**
+**Skip** (daily.md already records them):
 
 - Cargo submodule updates in rust-lang/rust
-- Work already documented elsewhere in the week (should compile them)
+- Version bumps, changelog updates (unless security critical)
+- Refactoring, test infrastructure, cleanups, typo fixes
+- Reviews where you only pressed the button
+- Work already documented elsewhere in the week (compile them)
 
 **If uncertain:** Mark TODO and ask user.
 
@@ -59,10 +57,30 @@ Group PRs by theme (NOT chronologically):
 
 ### 4. Write
 
-- Lead with outcome: "Fixed", "Enabled", "Unblocked" (NOT "Worked on", "Reviewed")
-- Explain: WHO benefits, WHAT it enables, WHY it matters
-- Link: Include issues (via "Fixes #XXXX"), RFCs, Project Goals
-- Multi-week: Use "Started" (full detail), "Continued" (less detail), "Completed" (impact)
+Entry shape, roughly 3-6 prose lines:
+
+1. Outcome verb + what shipped or was decided (1-2 lines)
+2. WHO benefits or WHAT it unblocks (1-2 lines)
+3. One line connecting it forward: stabilization path, team capacity,
+   supply-chain response, `$WORK` need
+4. Links: issues (via "Fixes #XXXX"), RFCs, Project Goals
+
+- One purpose per bullet.
+  An "and" joining unrelated items means split or drop (C-ATOMIC applies to entries)
+- Links carry detail: supporting PRs (tests, prep work) stay in the link list without prose
+- Sub-bullets only when the entry is genuinely a plan with parts
+- Multi-week: "Started" (full detail), "Continued" (less detail), "Completed" (impact).
+  A "Started" entry whose resolution gets its own later bullet stays short
+
+**Cut:**
+
+- lists of sub-decisions or sub-fixes; keep the one that mattered
+- reviewer nits and timeline trivia ("merged the following week")
+- implementation identifiers that are not the feature's surface (env vars, internal types)
+- claims inferred rather than read in a source
+- "Continued reviewing" entries when the merge has its own later bullet
+
+Test: a clause naming a tool, flag, or test is detail; a clause naming what comes next stays.
 
 ## Classification Decision Tree
 
@@ -74,8 +92,8 @@ Can you infer clear user impact?
 ├─ YES → Include (full write-up)
 └─ NO ↓
 
-Is it refactoring/test/version-bump/cleanup?
-├─ YES → Include (TODO prefix)
+Is it refactoring/test/version-bump/cleanup/button-press review?
+├─ YES → Skip
 └─ NO → Mark TODO, ask user
 ```
 
@@ -139,14 +157,41 @@ Why good: Shows decision-making authority, explains user benefit.
 
 Why good: Outcome verb ("Reviewed"), explains ecosystem impact, connects to real user problems.
 
-### ✅ TODO: Internal Refactoring
+### ❌ Too Detailed → ✅ Trimmed
+
+Before:
 
 ```markdown
-* TODO: Refactored string joining utilities to use itertools —
-  [rust-lang/cargo#13275](https://github.com/rust-lang/cargo/pull/13275)
+* Started migrating rustc bootstrap to Cargo's `-Ztrim-paths`,
+  replacing bootstrap's hand-written remap rules
+  so the compiler and standard library get the same reversible remaps as everyone else.
+  On the Cargo side,
+  added an internal env contract so workspace sources remap to `/rustc/<sha>`,
+  and fixed workspace-relative member paths (like `library/std/src/lib.rs`) escaping the remap entirely.
+  Bumped `cc` to 1.4.3 in Cargo and rust-analyzer
+  so C dependencies such as `rustc_llvm` inherit the remaps for free,
+  proposed where bootstrap should apply LTO cflags,
+  merged the fix removing unremap files on `cargo clean -p` in the new layout,
+  and reviewed rust-lldb's nightly-only unremap support —
+  [five links]
 ```
 
-Why TODO: Pure refactoring without clear user benefit.
+After:
+
+```markdown
+* Started moving rustc bootstrap onto Cargo's `-Ztrim-paths`,
+  making the compiler and standard library the largest real-world user of the feature
+  ahead of its stabilization,
+  and letting bootstrap delete its hand-maintained remap rules.
+  This dogfooding also surfaced two gaps, both fixed in Cargo —
+  [rust-lang/rust#161049](https://github.com/rust-lang/rust/pull/161049),
+  [rust-lang/cargo#17309](https://github.com/rust-lang/cargo/issues/17309),
+  [rust-lang/cargo#17349](https://github.com/rust-lang/cargo/pull/17349),
+  [rust-lang/cargo#17366](https://github.com/rust-lang/cargo/pull/17366)
+```
+
+Why: the before stitches five unrelated items with "and" and narrates mechanism.
+The after states the outcome, who it serves, and what comes next; the links carry the rest.
 
 ## Quick Reference
 
@@ -174,6 +219,19 @@ Match verb to actual role. Don't overclaim:
 - "Contributed" = submitted upstream to a project you don't maintain
 - If someone else found the bug: "Shepherded", not "Caught" or "Fixed"
 - If still in discussion: "Kicked off", not "Implemented"
+- "Approved" and "Reviewed and approved" are process verbs like "Reviewed":
+  use "Landed" or "Merged" when you own the decision as the merging maintainer,
+  "Signed off on" for FCPs and policy calls;
+  if the review was only a button press, the item belongs in daily.md
+
+## Verification
+
+Before inserting a week, check:
+
+- link text matches the URL (owner/repo#N, `pull` vs `issues` path)
+- trailing ` —` on the last prose line before the link block, links comma-separated
+- no trailing whitespace
+- no bullet whose first line joins two verbs with "and"
 
 ## Connecting to $WORK
 
