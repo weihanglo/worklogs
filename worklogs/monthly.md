@@ -1,5 +1,104 @@
 # Monthly summaries
 
+## 2026-09
+
+* Grew the Cargo team.
+  Wrote the Inside Rust post welcoming Dongpo Liu and Ross Sullivan as team members,
+  and helped bring about Scott Schafer's position as the team's full-time Maintainer in Residence,
+  funded capacity the team has never had before —
+  [rust-lang/blog.rust-lang.org#1939](https://github.com/rust-lang/blog.rust-lang.org/pull/1939),
+  [rust-lang/blog.rust-lang.org#1948](https://github.com/rust-lang/blog.rust-lang.org/pull/1948).
+* Took `-Ztrim-paths` to the stabilization gate.
+  Posted the stabilization plan and landed its preparatory pieces,
+  ran the call for testing,
+  and opened the stabilization report and FCP targeting Rust 1.101.
+  Years after RFC 3127, release binaries free of local paths come from one profile setting,
+  with an unremap file so debuggers still find sources.
+  This is a stepping stone for build caching, privacy, and reproducibility,
+  and a feature people at $WORK and other companies have been asking for —
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [#t-cargo > stabilization plan for `-Ztrim-paths`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/stabilization.20plan.20for.20.60-Ztrim-paths.60/with/620855966),
+  [rust-lang/cargo#17432](https://github.com/rust-lang/cargo/pull/17432),
+  [rust-lang/cargo#17488](https://github.com/rust-lang/cargo/pull/17488),
+  [rust-lang/cargo#17491](https://github.com/rust-lang/cargo/pull/17491).
+* Drove the FCP to make the Git CLI Cargo's default fetch backend,
+  falling back to libgit2 only when `git` is absent.
+  Users get their own git config, credentials, and proxies for free and faster fetches,
+  and it is the first concrete step toward removing the libgit2 and curl dependencies.
+  Settled the one design concern along the way:
+  an explicit `auto-detect` value,
+  so tools such as nextest can still read the backend in use from `cargo config get` —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227).
+* Completed RFC 3485 feature descriptions in `Cargo.toml`, three years after it was opened,
+  and mentored a new contributor through the three follow-up PRs that make the metadata usable.
+  Packages can document individual features with a `doc` key
+  that Cargo, docs.rs, and `cargo add` surface,
+  `cargo metadata` mirrors the feature tables,
+  and `cargo package` preserves the metadata it used to flatten away.
+  Large projects such as the AWS SDK for Rust have been asking for this —
+  [rust-lang/rfcs#3485](https://github.com/rust-lang/rfcs/pull/3485),
+  [rust-lang/cargo#4956](https://github.com/rust-lang/cargo/issues/4956),
+  [rust-lang/cargo#17447](https://github.com/rust-lang/cargo/pull/17447),
+  [rust-lang/cargo#17517](https://github.com/rust-lang/cargo/pull/17517),
+  [rust-lang/cargo#17509](https://github.com/rust-lang/cargo/pull/17509).
+* Drove the FCP for `build.profile` and `install.profile` and shipped them for Rust 1.101,
+  then opened the review of the `dev` profile switch to lighter debuginfo.
+  The new configs let users pin today's `debug` profile before `dev` changes its defaults,
+  the transition story that makes the disk and compile-time savings of the later change safe to ship —
+  [rust-lang/cargo#17215](https://github.com/rust-lang/cargo/pull/17215),
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931).
+* Implemented the consumption side of pre-release version pinning behind a dedicated `-Zprerelease` flag.
+  `cargo update --precise <prerelease>` could write a pre-release into the lockfile,
+  but every later build silently re-resolved it away;
+  every command that reads the lockfile now honors it.
+  At $WORK we would like to leverage this —
+  [#t-cargo > Revive `-Zprecise-pre-release` flag](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Revive.20.60-Zprecise-pre-release.60.20flag/with/620429329),
+  [rust-lang/cargo#17464](https://github.com/rust-lang/cargo/pull/17464),
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290).
+* Reviewed and landed the first stack of RFC 3875 explicit builtin dependencies for the build-std project goal:
+  the `builtin = true` manifest syntax and a builtin source kind behind an unstable gate,
+  which is how Cargo will learn which std crates to build from the crate graph.
+  Worked with the goal owner on and off on Zulip toward a better architecture for opaque dependencies,
+  and flagged that baking the sysroot path into the source identity
+  would leak into `-Cmetadata` hashes across machines —
+  [rust-lang/cargo#17498](https://github.com/rust-lang/cargo/pull/17498),
+  [rust-lang/cargo#17513](https://github.com/rust-lang/cargo/pull/17513),
+  [rust-lang/cargo#16960](https://github.com/rust-lang/cargo/issues/16960).
+* Started the story of building large workspaces better: scheduling, memory, and overhead.
+  Benchmarked a naive `--job-frontend=N` integration,
+  showing leaf-crate wins of 30 to 40 percent on the AWS SDK for Rust
+  against worse full-workspace builds at an unconditional `N=2`,
+  and proposed a `-Zjob-schedule` flag for such experiments.
+  Accepted per-unit peak memory in `--timings` behind `-Zmem-stats`,
+  the measurement step before Cargo can schedule for memory-constrained machines,
+  a feature we would love to integrate early at $WORK.
+  Also cut rustc argument counts by 5 to 20 percent on large workspaces such as Zed
+  by dropping redundant `-L` search paths —
+  [#t-cargo > A naive rustc `--job-frontend` integration](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/A.20naive.20rustc.20.60--job-frontend.60.20integration/with/626893138),
+  [rust-lang/cargo#17520](https://github.com/rust-lang/cargo/issues/17520),
+  [rust-lang/cargo#17410](https://github.com/rust-lang/cargo/pull/17410).
+* Unblocked `resolver.feature-unification = "workspace"` stabilization work:
+  merged the `cargo tree` regression fix
+  and the tests pinning its interaction with `default-members`, `--exclude`, and resolver versions,
+  two of the blockers listed in July.
+  The feature is used at $WORK for faster, more predictable builds —
+  [rust-lang/cargo#17469](https://github.com/rust-lang/cargo/pull/17469),
+  [rust-lang/cargo#17466](https://github.com/rust-lang/cargo/pull/17466),
+  [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774).
+* Shipped a run of smaller improvements that help users both at $WORK and in the community.
+  Contributed `.rmeta` artifact-notification streaming to sccache,
+  so Cargo's pipelined builds no longer wait for a cache miss to finish before starting dependents,
+  which saved a couple of minutes on some of the larger workspaces at $WORK.
+  Signed up as the Cargo-side reviewer and facilitator for the funded cargo SBOM project goal,
+  something we are anticipating at $WORK.
+  Made `multiversion` an optional dependency of `encoding_rs`
+  after a needless proc-macro build blocked CI pipelines at $WORK —
+  [mozilla/sccache#2875](https://github.com/mozilla/sccache/pull/2875),
+  [rust-lang/goals#779](https://github.com/rust-lang/goals/pull/779),
+  [hsivonen/encoding_rs#145](https://github.com/hsivonen/encoding_rs/pull/145).
+
 ## 2026-08
 
 * Drove the stabilization of Cargo's linting system from FCP to merge.
