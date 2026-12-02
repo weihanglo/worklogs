@@ -1,5 +1,66 @@
 # Weekly summaries
 
+## 2026-10-12
+
+* Completed FCP and merged the stabilization of `profile.trim-paths` for Rust 1.101.
+  Years after RFC 3127, release binaries can drop local paths with one profile setting,
+  and the unremap file keeps debuggers working.
+  Followed through on the rest of the stack:
+  proposed stabilizing the debuggers' unremap loading in rust-lang/rust,
+  and filed the remaining gaps for doctests and `cargo doc` to settle with t-rustdoc
+  before rustdoc's own remap scopes stabilize.
+  This is the biggest think for future build caching blob sharing and privacy.
+  At $WORK we finally can use this on stable —
+  [rust-lang/cargo#17488](https://github.com/rust-lang/cargo/pull/17488),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [rust-lang/rust#163910](https://github.com/rust-lang/rust/pull/163910),
+  [rust-lang/cargo#17554](https://github.com/rust-lang/cargo/issues/17554),
+  [rust-lang/cargo#17555](https://github.com/rust-lang/cargo/issues/17555),
+  [rust-lang/rust#163895](https://github.com/rust-lang/rust/pull/163895)
+* Triaged the 1.100 beta crater fallout.
+  Classified the 64-plus test failures as expected build-dir v2 breakage
+  in tools that reach into `target/debug/deps` for binaries,
+  and found the one real regression:
+  a `[lib]` with both `proc-macro = true` and a `crate-type` lost its search paths,
+  so filed the Cargo bug and lined up the fix for a beta backport.
+  The v2 layout lays the groundwork of future workspace caching —
+  [rust-lang/rust#164098](https://github.com/rust-lang/rust/issues/164098),
+  [rust-lang/rust#164086](https://github.com/rust-lang/rust/issues/164086),
+  [rust-lang/cargo#17579](https://github.com/rust-lang/cargo/issues/17579)
+* Chased absolute paths out of Cargo's rebuild tracking so caches survive a relocation.
+  Proposed trimming fingerprint paths under `trim-paths`,
+  which ends a 2022 complaint that moving `CARGO_HOME` rebuilds everything in CI,
+  filed the dep-info bug that would make remote caching recompile forever,
+  landed workspace-relative paths in fingerprints,
+  and fixed sccache to regenerate dep-info locally instead of restoring another machine's paths —
+  [rust-lang/cargo#17556](https://github.com/rust-lang/cargo/pull/17556),
+  [rust-lang/cargo#10915](https://github.com/rust-lang/cargo/issues/10915),
+  [rust-lang/cargo#17571](https://github.com/rust-lang/cargo/issues/17571),
+  [rust-lang/cargo#17573](https://github.com/rust-lang/cargo/pull/17573),
+  [mozilla/sccache#2894](https://github.com/mozilla/sccache/pull/2894)
+* Landed the future-incompat warning for Git fetches that fall back to libgit2,
+  the step after the CLI default toward removing lib-based fetching entirely,
+  with help text that steers users to install `git` rather than pin the old backend —
+  [rust-lang/cargo#17568](https://github.com/rust-lang/cargo/pull/17568),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227)
+* Started reviewing the registry-withholding RFC,
+  which lets crates.io quarantine a crate during a security investigation reversibly instead of deleting it,
+  and reviewed the crates-io supply-chain-hardening project goal that frames it.
+  This is at $WORK we funded the work —
+  [rust-lang/rfcs#4016](https://github.com/rust-lang/rfcs/pull/4016),
+  [rust-lang/goals#795](https://github.com/rust-lang/goals/pull/795)
+* Landed the rustup-proxy bypass for absolute `RUSTUP_TOOLCHAIN` paths from a new contributor,
+  so rust-analyzer stops paying the proxy overhead on every Cargo invocation —
+  [rust-lang/cargo#17562](https://github.com/rust-lang/cargo/pull/17562),
+  [rust-lang/cargo#17496](https://github.com/rust-lang/cargo/issues/17496)
+* Landed a fix for `cargo install` from a directory source failing on binary packages without dependencies,
+  a regression from the lazy source loading in the async registry refactor —
+  [rust-lang/cargo#17552](https://github.com/rust-lang/cargo/pull/17552),
+  [rust-lang/cargo#17458](https://github.com/rust-lang/cargo/issues/17458)
+* Drafteda and helped the Cargo section of the Rust 1.100 release notes,
+  headlining the new lint system and dependency cooldowns —
+  [rust-lang/rust#163811](https://github.com/rust-lang/rust/issues/163811)
+
 ## 2026-10-05
 
 * Completed FCP and merged making the Git CLI Cargo's default fetch backend when `git` is present,
