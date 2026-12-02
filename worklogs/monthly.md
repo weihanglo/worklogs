@@ -1,5 +1,137 @@
 # Monthly summaries
 
+## 2026-11
+
+* Pulled Cargo's configuration layer out into its own `cargo-util-config` crate,
+  with a generated JSON schema for `.cargo/config.toml`,
+  closing a request open since 2023
+  and removing a long-standing source of complexity inside Cargo itself.
+  A survey of about seventy community tools that read Cargo config,
+  from nextest and cargo-semver-checks to cargo-llvm-cov, rust-analyzer, cargo-edit, and the cargo-audit family,
+  showed nearly all of them re-implement discovery with subtle differences,
+  and shaped the public `ConfigLoader` API around their needs.
+  Took the crate through the team as a vibe check rather than an FCP
+  and moved discovery and merging into it,
+  so these tools can read config with Cargo's exact semantics,
+  and `cargo config get` moves closer to stabilization,
+  a prerequisite for the cargo-plumbing commands —
+  [rust-lang/cargo#17705](https://github.com/rust-lang/cargo/pull/17705),
+  [rust-lang/cargo#17708](https://github.com/rust-lang/cargo/pull/17708),
+  [rust-lang/cargo#12883](https://github.com/rust-lang/cargo/issues/12883),
+  [rust-lang/cargo#17745](https://github.com/rust-lang/cargo/pull/17745),
+  [rust-lang/cargo#17781](https://github.com/rust-lang/cargo/pull/17781),
+  [rust-lang/cargo#9301](https://github.com/rust-lang/cargo/issues/9301).
+* Led the `dev` profile debuginfo change through FCP, merge, pushback, and a measured retreat.
+  Built the consolidated benchmark report the team had been missing,
+  proposed and drove the FCP,
+  and merged the switch to `line-tables-only`:
+  41 to 62 percent smaller `target/` on fresh builds
+  and 8 to 22 percent faster clean builds.
+  When pushback arrived, including from a JetBrains engineering lead for Rust,
+  brought the team to a decision within the week:
+  hold the default on nightly and ship the discoverability signals first,
+  a `partial debuginfo` status line and `--profile debug` hints on every command.
+  Chasing the same disk bloat also fixed latent `strip` bugs
+  worth 7 to 13 percent of Cargo's own target directory —
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931),
+  [rust-lang/cargo#17788](https://github.com/rust-lang/cargo/issues/17788),
+  [rust-lang/cargo#17797](https://github.com/rust-lang/cargo/pull/17797),
+  [rust-lang/cargo#17798](https://github.com/rust-lang/cargo/pull/17798),
+  [rust-lang/cargo#17688](https://github.com/rust-lang/cargo/issues/17688).
+* Coordinated the security response across the C-dependency crates Cargo ships.
+  For `libz-sys`,
+  whose build script printed the entire build environment, secrets included, into `target/`
+  where CI caches pick it up,
+  fixed it upstream, got the maintainer to cut a patch release,
+  and published the advisory and RustSec entry at the security response group's request.
+  For `ssh2-rs`,
+  worked with the crate owners and the security response group to get four libssh2 CVE fixes released,
+  then shipped the update in Cargo and the 1.100 beta.
+  Also closed an option-injection hole in Cargo's own CLI,
+  where a repeated `--package` without a value let the next argument be parsed as a flag,
+  and rushed it into the 1.101 beta
+  for tools such as nextest that run Cargo with different trust boundaries —
+  [rust-lang/libz-sys#280](https://github.com/rust-lang/libz-sys/pull/280),
+  [GHSA-8p3x-q3q3-q3v5](https://github.com/rust-lang/libz-sys/security/advisories/GHSA-8p3x-q3q3-q3v5),
+  [rustsec/advisory-db#3458](https://github.com/rustsec/advisory-db/pull/3458),
+  [rust-lang/ssh2-rs#373](https://github.com/rust-lang/ssh2-rs/issues/373),
+  [rust-lang/cargo#17692](https://github.com/rust-lang/cargo/pull/17692),
+  [rust-lang/cargo#17684](https://github.com/rust-lang/cargo/issues/17684),
+  [rust-lang/cargo#17685](https://github.com/rust-lang/cargo/pull/17685).
+* Advanced Cargo's git stack at both ends.
+  Shipped `-Zgit=checkout`,
+  which checks out git dependencies with the Git CLI about twice as fast as libgit2,
+  moved `cargo fix` onto gitoxide,
+  and sequenced the rest of the libgit2 removal in a tracking issue.
+  Meanwhile bumped git2-rs to libgit2 2.0.0-rc.1
+  and used the breaking release to land a backlog of soundness fixes and reftable support,
+  keeping the ecosystem that still depends on git2 healthy while Cargo moves off it —
+  [rust-lang/cargo#17758](https://github.com/rust-lang/cargo/issues/17758),
+  [rust-lang/cargo#17813](https://github.com/rust-lang/cargo/pull/17813),
+  [rust-lang/cargo#17823](https://github.com/rust-lang/cargo/pull/17823),
+  [rust-lang/cargo#17824](https://github.com/rust-lang/cargo/issues/17824),
+  [rust-lang/git2-rs#1363](https://github.com/rust-lang/git2-rs/pull/1363),
+  [rust-lang/git2-rs#1353](https://github.com/rust-lang/git2-rs/pull/1353),
+  [rust-lang/git2-rs#1360](https://github.com/rust-lang/git2-rs/pull/1360).
+* Helped the rustc parallel frontend become the nightly default and kept it honest.
+  Reviewed the announcement,
+  got the jobserver token leak a colleague at $WORK had hit fixed upstream from our patch,
+  and when windows-gnu stack overflows in Cargo's CI jumped from zero to roughly 9 percent of jobs,
+  brought the data to t-compiler and proposed the rustc fix,
+  so the rollout gets fixed rather than worked around —
+  [rust-lang/rust#165854](https://github.com/rust-lang/rust/pull/165854),
+  [rust-lang/rust#162848](https://github.com/rust-lang/rust/pull/162848),
+  [rust-lang/rust#166530](https://github.com/rust-lang/rust/issues/166530),
+  [rust-lang/rust#166322](https://github.com/rust-lang/rust/pull/166322).
+* Weighed in heavily on the design and review of cross-workspace artifact caching.
+  Shaped the design for checksum-based freshness of build outputs,
+  showing why output mtimes cannot simply be dropped,
+  reviewed the output-tracking rework that hardlinked caches needed,
+  signed off on the shared-storage foundation landing on nightly
+  as a baseline to benchmark against,
+  and landed the removal of the legacy build-dir layout,
+  4,000 lines of dual-layout code, now that v2 has been stable since 1.100 —
+  [rust-lang/cargo#17626](https://github.com/rust-lang/cargo/issues/17626),
+  [rust-lang/cargo#17732](https://github.com/rust-lang/cargo/pull/17732),
+  [rust-lang/cargo#17512](https://github.com/rust-lang/cargo/pull/17512),
+  [rust-lang/cargo#17453](https://github.com/rust-lang/cargo/issues/17453),
+  [rust-lang/cargo#17827](https://github.com/rust-lang/cargo/pull/17827).
+* Drove four team decisions to their FCPs as the Cargo team's shepherd.
+  Completed the cross-team FCPs for two RFCs:
+  `required-targets`,
+  so workspace-wide commands skip packages whose target requirements do not match instead of failing,
+  and registry withholding,
+  a reversible quarantine crates.io can apply to crates under security investigation,
+  with tracking issues opened in Cargo, crates.io, and docs.rs.
+  Proposed two more for stabilization:
+  stopping the uplift of rlibs for good, so the metadata split can proceed,
+  and peak-memory tracking in `--timings`, now in a stabilization PR targeting 1.103 —
+  [rust-lang/rfcs#4013](https://github.com/rust-lang/rfcs/pull/4013),
+  [rust-lang/cargo#17671](https://github.com/rust-lang/cargo/issues/17671),
+  [rust-lang/rfcs#4016](https://github.com/rust-lang/rfcs/pull/4016),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821),
+  [rust-lang/cargo#17715](https://github.com/rust-lang/cargo/pull/17715),
+  [rust-lang/cargo#17278](https://github.com/rust-lang/cargo/issues/17278),
+  [rust-lang/cargo#17577](https://github.com/rust-lang/cargo/issues/17577),
+  [rust-lang/cargo#17826](https://github.com/rust-lang/cargo/pull/17826).
+* Marked a milestone: Rust 1.100 shipped two headline Cargo features driven this year,
+  the linting system and dependency cooldowns.
+  Drafted their sections of the release notes and the announcement post,
+  the public communication that tells users what changed and why it matters —
+  [rust-lang/blog.rust-lang.org#2001](https://github.com/rust-lang/blog.rust-lang.org/pull/2001).
+* Took on more of the Rust project's governance work:
+  became the Cargo team champion for the "Modeling downstream registry divergence" goal,
+  offered review support for Relink Don't Rebuild,
+  wrote the threat model for the build-script working group's crabshell sandbox prototype,
+  summarized the team's concerns for turning the Cargo repository into a Josh subtree,
+  and opened the question of whether t-cargo should keep using FCPs at all —
+  [rust-lang/goals#862](https://github.com/rust-lang/goals/pull/862),
+  [rust-lang/goals#722](https://github.com/rust-lang/goals/pull/722),
+  [celinval/crabshell#6](https://github.com/celinval/crabshell/pull/6),
+  [#t-cargo > Turning cargo into a subtree](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Turning.20cargo.20into.20a.20subtree/near/641068351),
+  [#t-cargo > Should t-cargo continue using FCP?](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Should.20t-cargo.20continue.20using.20FCP.3F/with/639508317).
+
 ## 2026-10
 
 * Stabilized `profile.trim-paths` for Rust 1.101 after driving its FCP,
