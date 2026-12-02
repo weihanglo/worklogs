@@ -1,5 +1,59 @@
 # Weekly summaries
 
+## 2026-11-09
+
+* Closed an option-injection hole in Cargo's CLI:
+  a repeated `--package` without a value silently let the next argument be parsed as a flag,
+  which tools such as nextest or tarpaulin could expose to untrusted selectors.
+  Landed the warning, nominated it for beta,
+  and rushed the submodule sync before the 1.101 beta branched
+  once the security response group's ecosystem scan found nothing severe —
+  [rust-lang/cargo#17684](https://github.com/rust-lang/cargo/issues/17684),
+  [rust-lang/cargo#17685](https://github.com/rust-lang/cargo/pull/17685)
+* Proposed the FCP to switch the `dev` profile to `line-tables-only` debuginfo,
+  backing it with one consolidated benchmark report:
+  41 to 62 percent smaller `target/` on fresh builds and 8 to 22 percent faster clean builds across community reports,
+  with `build.profile` as the escape hatch for anyone who needs full debuginfo —
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
+* Found and fixed a chain of latent profile bugs while chasing target-directory bloat:
+  `strip` overrides had been ignored since 1.52,
+  the implicit debuginfo strip only looked at direct dependencies,
+  and build scripts and proc-macros never had std's debuginfo stripped.
+  Together they shave 7 to 13 percent off Cargo's own `target/` —
+  [rust-lang/cargo#17688](https://github.com/rust-lang/cargo/issues/17688),
+  [rust-lang/cargo#17678](https://github.com/rust-lang/cargo/pull/17678),
+  [rust-lang/cargo#17689](https://github.com/rust-lang/cargo/pull/17689),
+  [rust-lang/cargo#17691](https://github.com/rust-lang/cargo/pull/17691)
+* Dug into the rustc parallel frontend ahead of its nightly default:
+  Cargo's jobserver tests exposed tokens the compiler's helper thread fails to release,
+  a bug a colleague at $WORK had hit independently,
+  and raised whether the flag keeps artifacts deterministic for content-addressed caches —
+  [#t-cargo > Interaction of Cargo jobserver tests and parallel frontend](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Interaction.20of.20Cargo.20jobserver.20tests.20and.20parallel.20frontend/near/638505688),
+  [rust-lang/rust#162848](https://github.com/rust-lang/rust/pull/162848)
+* Landed the Cargo SBOM precursor types in `cargo-util-schemas` with a JSON schema,
+  so SBOM tools depend on an official definition instead of copying Cargo's internals,
+  a step in the SBOM stabilization project goal —
+  [rust-lang/cargo#17683](https://github.com/rust-lang/cargo/pull/17683),
+  [rust-lang/cargo#17694](https://github.com/rust-lang/cargo/issues/17694),
+  [rust-lang/goals#649](https://github.com/rust-lang/goals/issues/649)
+* Reviewed and landed a 19 percent faster manifest deserialization with sharper error spans,
+  after pinning down the behavior changes it brings,
+  such as `workspace = false` on a workspace dependency turning from a warning into an error —
+  [rust-lang/cargo#17697](https://github.com/rust-lang/cargo/pull/17697)
+* Closed the last gap in Cargo's trusted publishing:
+  the `home` crate can now be released from GitHub without long-lived tokens —
+  [rust-lang/cargo#17703](https://github.com/rust-lang/cargo/pull/17703),
+  [rust-lang/team#2928](https://github.com/rust-lang/team/pull/2928)
+* Reviewed and landed sorting of `[[patch.unused]]` entries in `Cargo.lock`,
+  so lockfiles stop churning on patch order —
+  [rust-lang/cargo#17698](https://github.com/rust-lang/cargo/pull/17698),
+  [rust-lang/cargo#17375](https://github.com/rust-lang/cargo/issues/17375)
+* Answered a request to adopt a popular Cargo fork's disk-saving tricks
+  by mapping each one to the upstream feature already in progress,
+  from shared dependencies and build-dir GC to rmeta deduplication and the new dev profile defaults —
+  [rust-lang/cargo#17690](https://github.com/rust-lang/cargo/issues/17690)
+
 ## 2026-11-02
 
 * Shipped a security fix for `libz-sys`,
