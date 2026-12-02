@@ -1,5 +1,41 @@
 # Weekly summaries
 
+## 2026-09-21
+
+* Proposed stabilizing `profile.trim-paths` by opening the stabilization report and its FCP,
+  targeting Rust 1.101.
+  Years after RFC 3127, users get release binaries free of local paths from a profile setting,
+  with an unremap file so debuggers still find the sources, not sacrificing debugging experience.
+  This is a stepping stone for build caching, privacy, and reproducibility,
+  also a feature have been requested by people at $WORK, and other companies —
+  [rust-lang/cargo#17488](https://github.com/rust-lang/cargo/pull/17488),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [rust-lang/cargo#17476](https://github.com/rust-lang/cargo/pull/17476),
+  [rust-lang/cargo#17491](https://github.com/rust-lang/cargo/pull/17491)
+* Cleared defaulting Git fetches to the Git CLI for merge once every CI job finally passed,
+  flagging that the fate of `net.ssh.known-hosts` under the new default needs a team decision —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329)
+* Merged the fix for `cargo tree` under `resolver.feature-unification = "workspace"`,
+  a regression from the original implementation
+  and one of the stabilization blockers listed in July.
+  The feature is used and wanted at $WORK for a faster more predictable build —
+  [rust-lang/cargo#17469](https://github.com/rust-lang/cargo/pull/17469),
+  [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774)
+* Filed the bug that `cargo package` drops feature metadata from the published manifest,
+  leaving `cargo info` and `cargo metadata` blind to it for registry dependencies,
+  and got it accepted for the `feature-metadata` stabilization path.
+  This has been wanted by AWS Rust SDK and other big crates that have lots of Cargo features —
+  [rust-lang/cargo#17472](https://github.com/rust-lang/cargo/issues/17472)
+* Made `multiversion` an optional dependency of `encoding_rs`,
+  so builds that never enable SIMD acceleration stop compiling that proc-macro crate and its `syn`.
+  Found through a tool that prefetches crate tarballs per target cfg.
+  This bug blocked some CI pipelines at work —
+  [hsivonen/encoding_rs#145](https://github.com/hsivonen/encoding_rs/pull/145)
+* Signed up as the Cargo-side reviewer and facilitator for the cargo SBOM stabilization project goal
+  as it gained funding, so the RFC and its PRs have a maintainer owner.
+  SBOM is a thing at $WORK we are anticipating —
+  [rust-lang/goals#779](https://github.com/rust-lang/goals/pull/779)
+
 ## 2026-09-14
 
 * Started implementing the consumption side of pre-release version pinning.
