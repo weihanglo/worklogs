@@ -1,5 +1,90 @@
 # Monthly summaries
 
+## 2026-04
+
+* Reviewed and landed the async refactor of Cargo's registry networking
+  and carried it through its first month on nightly.
+  Sparse registry requests now start earlier,
+  and created the FCP to drop the hard `curl` dependency from the `crates-io` crate,
+  opening a migration path to other HTTP backends and, eventually, to a Cargo without native dependencies.
+  Shepherded the one nightly regression it caused, a panic on Git dependency updates, to a same-week revert —
+  [rust-lang/cargo#16745](https://github.com/rust-lang/cargo/pull/16745),
+  [rust-lang/cargo#16898](https://github.com/rust-lang/cargo/pull/16898),
+  [rust-lang/cargo#16912](https://github.com/rust-lang/cargo/pull/16912),
+  [rust-lang/cargo#16936](https://github.com/rust-lang/cargo/pull/16936),
+  [rust-lang/cargo#16861](https://github.com/rust-lang/cargo/pull/16861),
+  [rust-lang/cargo#16845](https://github.com/rust-lang/cargo/issues/16845).
+* Drove `build.warnings` to stable through its FCP,
+  settling how unknown values stay forward compatible before the feature shipped.
+  Users can deny or hide lint warnings from config or `CARGO_BUILD_WARNINGS` in CI
+  without the cache invalidation that `RUSTFLAGS=-Dwarnings` causes,
+  a big step toward sharing build caches while fixing warnings.
+  Kept the `unused_dependencies` lint moving under `-Zcargo-lints`
+  and pushed Cargo to dogfood its own lints —
+  [rust-lang/cargo#16796](https://github.com/rust-lang/cargo/pull/16796),
+  [rust-lang/cargo#14802](https://github.com/rust-lang/cargo/issues/14802),
+  [rust-lang/cargo#16920](https://github.com/rust-lang/cargo/pull/16920),
+  [rust-lang/cargo#16930](https://github.com/rust-lang/cargo/pull/16930).
+* Took the build-dir layout v2 from review to a completed FCP.
+  A crater run and a public call for testing found no issues,
+  so the plan became shipping on nightly right after the 1.96 beta branch with a cheap opt-out,
+  while pushing rust-lang/rust's bootstrap to adopt it through a proper Cargo feature
+  rather than internal paths —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010),
+  [rust-lang/cargo#16855](https://github.com/rust-lang/cargo/pull/16855),
+  [rust-lang/rust#155439](https://github.com/rust-lang/rust/pull/155439).
+* Upstreamed the multi-file patch work from the `diffy` fork into the original crate,
+  after the maintainer agreed to take it rather than see a competing crate.
+  Split 43 layered pull requests into reviewable pieces,
+  added fuzzing that caught two panics,
+  and the maintainer published diffy 0.5.0 with git diff, format-patch, and binary patch support.
+  This is the parsing foundation for Cargo patch workflows that internal customers at $WORK want —
+  [bmwill/diffy#43](https://github.com/bmwill/diffy/issues/43),
+  [bmwill/diffy#44](https://github.com/bmwill/diffy/pull/44)–[#61](https://github.com/bmwill/diffy/pull/61),
+  [bmwill/diffy#71](https://github.com/bmwill/diffy/pull/71),
+  [bmwill/diffy#76](https://github.com/bmwill/diffy/pull/76)–[#78](https://github.com/bmwill/diffy/pull/78),
+  [rust-lang/cargo#4648](https://github.com/rust-lang/cargo/issues/4648).
+* Reviewed both build-std RFCs on behalf of the Cargo team:
+  insisted that a locally built `libstd.rlib` stays an intermediate artifact under `build-std = "always"`,
+  and signed off on explicit builtin dependencies in `Cargo.toml`.
+  build-std is wanted by embedded users
+  and by many teams at $WORK for binary size and other benefits —
+  [rust-lang/rfcs#3874](https://github.com/rust-lang/rfcs/pull/3874),
+  [rust-lang/rfcs#3875](https://github.com/rust-lang/rfcs/pull/3875).
+* Started wiring SHA256 Git repository support into Cargo behind `-Zgit=sha256`,
+  keeping SHA1 and SHA256 databases side by side.
+  The end-to-end run flushed out three libgit2 bugs,
+  all fixed upstream within days and one backported to libgit2 1.9.x —
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942),
+  [libgit2/libgit2#7226](https://github.com/libgit2/libgit2/pull/7226),
+  [libgit2/libgit2#7227](https://github.com/libgit2/libgit2/pull/7227),
+  [libgit2/libgit2#7229](https://github.com/libgit2/libgit2/pull/7229).
+* Worked the supply-chain front with the security response group:
+  merged, in the private advisory fork,
+  the fix for Cargo being coerced into sharing credentials between registries,
+  published in May as CVE-2026-5222,
+  and reviewed the minimum-publish-age RFC
+  that gives Cargo the dependency cooldown other ecosystems already have —
+  [GHSA-p688-r7jv-fm6f](https://github.com/rust-lang/cargo/security/advisories/GHSA-p688-r7jv-fm6f),
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923),
+  [rust-lang/cargo#15973](https://github.com/rust-lang/cargo/issues/15973).
+* Cleared a batch of long-requested papercuts through the team and its contributors.
+  Created the FCP for `-m` as a shorthand for `--manifest-path` once the team agreed,
+  and mentored the first-time contributor through its shell-completion follow-up;
+  landed `target.'cfg(..)'.rustdocflags` at parity with `rustflags`,
+  removing a sharp edge cargo-semver-checks users hit when `--cfg` flags never reached rustdoc;
+  checked the new `Content-Type` header on publishes with the crates.io team
+  so third-party registries can parse them;
+  fixed rebuilds for `cargo rustdoc --output-format=json` with duplicate crate names;
+  and signed off on the FCP for `default-features = false` on inherited workspace dependencies —
+  [rust-lang/cargo#16858](https://github.com/rust-lang/cargo/pull/16858),
+  [rust-lang/cargo#16846](https://github.com/rust-lang/cargo/pull/16846),
+  [rust-lang/cargo#16773](https://github.com/rust-lang/cargo/pull/16773),
+  [rust-lang/cargo#16832](https://github.com/rust-lang/cargo/pull/16832),
+  [rust-lang/rfcs#3945](https://github.com/rust-lang/rfcs/pull/3945).
+
 ## 2026-03
 
 * Coordinated the Cargo side of the Rust 1.94.1 point release and kept the 1.95 beta clean.
