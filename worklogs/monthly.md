@@ -1,5 +1,91 @@
 # Monthly summaries
 
+## 2026-06
+
+* Shipped Cargo's security fixes to every channel with the security response group and the release team.
+  Coordinated the public landing of CVE-2026-5222,
+  credentials leaking across registries on a shared host,
+  and CVE-2026-5223,
+  symlinks in `.crate` tarballs overriding other crates' cached sources,
+  so stable, beta, and master shipped the same day,
+  then ran the Cargo side of the Rust 1.96.1 point release
+  carrying three `libssh2` CVE fixes and the registry retry fix without waiting for 1.97 —
+  [rust-lang/cargo#17031](https://github.com/rust-lang/cargo/pull/17031),
+  [rust-lang/cargo#17030](https://github.com/rust-lang/cargo/pull/17030),
+  [CVE-2026-5222](https://blog.rust-lang.org/2026/05/25/cve-2026-5222/),
+  [CVE-2026-5223](https://blog.rust-lang.org/2026/05/25/cve-2026-5223/),
+  [rust-lang/cargo#17140](https://github.com/rust-lang/cargo/pull/17140),
+  [rust-lang/cargo#17131](https://github.com/rust-lang/cargo/pull/17131),
+  [rust-lang/rust#158331](https://github.com/rust-lang/rust/pull/158331).
+* Completed `-Zmin-publish-age` (RFC 3923) as an unstable feature,
+  one month after the RFC merged.
+  Users can require that a version has been public for a period
+  before the resolver or `cargo add` picks it,
+  giving the ecosystem time to catch malicious or broken releases before they spread.
+  Along the way moved yank policy from the source layer into the resolver,
+  leaving one place for version policies that future resolution hooks build on —
+  [rust-lang/cargo#17012](https://github.com/rust-lang/cargo/pull/17012),
+  [rust-lang/cargo#17083](https://github.com/rust-lang/cargo/pull/17083),
+  [rust-lang/cargo#17117](https://github.com/rust-lang/cargo/pull/17117),
+  [rust-lang/cargo#17118](https://github.com/rust-lang/cargo/pull/17118),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009).
+* Kept alternate registries working through the 1.96 networking changes.
+  Fixed the regression that locked Windows users out of registries such as AWS CodeArtifact,
+  whose credential helpers emit tokens ending in `\r\n`,
+  and triaged the JFrog Artifactory publish failures down to a server-side bug
+  since Cargo's new `Content-Type` header follows RFC 9110 —
+  [rust-lang/cargo#17081](https://github.com/rust-lang/cargo/pull/17081),
+  [rust-lang/cargo#17072](https://github.com/rust-lang/cargo/issues/17072),
+  [rust-lang/cargo#14073](https://github.com/rust-lang/cargo/issues/14073),
+  [rust-lang/cargo#17086](https://github.com/rust-lang/cargo/issues/17086).
+* Organized the team-wide stabilization review of Cargo's linting system
+  as a per-lint sign-off sheet borrowed from Clippy's checklist,
+  so each lint gets an explicit decision instead of one blanket approval,
+  while `build.warnings` grew to govern Cargo's own lints and a `cargo::default` group landed.
+  Also opened the design question of how `build.warnings = "deny"` should treat rustc lints
+  that deliberately ignore `-Dwarnings`,
+  raised by the release team days before 1.97 shipped —
+  [rust-lang/cargo#17112](https://github.com/rust-lang/cargo/pull/17112),
+  [rust-lang/cargo#17033](https://github.com/rust-lang/cargo/pull/17033),
+  [rust-lang/cargo#17034](https://github.com/rust-lang/cargo/pull/17034),
+  [#t-cargo > Reviewing the linting system](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Reviewing.20the.20linting.20system/near/606840965),
+  [rust-lang/cargo#17142](https://github.com/rust-lang/cargo/issues/17142),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235).
+* Extended `-Ztrim-paths` to build scripts by exposing Cargo's remap pairs to them,
+  so `cc-rs` can forward the remaps and C/C++ objects stop embedding absolute paths,
+  closing a reproducible-builds gap identified at this year's All Hands —
+  [rust-lang/cargo#17104](https://github.com/rust-lang/cargo/pull/17104),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [rust-lang/all-hands-2026#38](https://github.com/rust-lang/all-hands-2026/issues/38).
+* Fixed `-Zhost-config` leaking `[target.'cfg(...)']` linker and runner settings into host artifacts,
+  which had broken `cargo miri test` on proc-macro crates.
+  This continues the `host.runner` fixes from February
+  that $WORK wants for wrapping build script execution —
+  [rust-lang/cargo#17123](https://github.com/rust-lang/cargo/pull/17123),
+  [rust-lang/miri#5101](https://github.com/rust-lang/miri/issues/5101).
+* Kept tier-2 platforms whole.
+  When std's `fcntl`-based `File::lock` emulation turned out to be process-scoped,
+  agreed with T-libs to remove it
+  and flagged the Solaris regression early enough
+  for a fallback inside Cargo to land before `-Zfine-grain-locking` lost cross-process exclusion,
+  and unblocked Cargo builds on Redox OS
+  by landing the patch the Redox project had carried for years —
+  [rust-lang/rust#157390](https://github.com/rust-lang/rust/issues/157390),
+  [rust-lang/cargo#17084](https://github.com/rust-lang/cargo/issues/17084),
+  [rust-lang/cargo#17110](https://github.com/rust-lang/cargo/pull/17110),
+  [rust-lang/cargo#17128](https://github.com/rust-lang/cargo/pull/17128),
+  [rust-lang/cargo#17064](https://github.com/rust-lang/cargo/pull/17064).
+* Unblocked downstream tools:
+  landed an unstable `--output-format=json` for `cargo doc`
+  so C header generators get rustdoc JSON for a whole workspace in one invocation,
+  shepherded the `cargo publish --workspace` false-deadlock fix into the 1.97 beta
+  so projects like uv are not stuck for a cycle,
+  and started reviewing a uv maintainer's fix for `cargo update -p` churning unrelated dependency edges —
+  [rust-lang/cargo#17025](https://github.com/rust-lang/cargo/pull/17025),
+  [rust-lang/cargo#17094](https://github.com/rust-lang/cargo/pull/17094),
+  [rust-lang/cargo#17148](https://github.com/rust-lang/cargo/pull/17148),
+  [rust-lang/cargo#5529](https://github.com/rust-lang/cargo/issues/5529).
+
 ## 2026-05
 
 * Drove RFC 3923 `min-publish-age` from draft to implementation within the month.
