@@ -167,6 +167,11 @@
   once the security response group's ecosystem scan found nothing severe —
   [rust-lang/cargo#17684](https://github.com/rust-lang/cargo/issues/17684),
   [rust-lang/cargo#17685](https://github.com/rust-lang/cargo/pull/17685)
+* Coordinated the ssh2-rs side of four libssh2 CVE fixes with the crate owners and the security response group,
+  then shipped the `libssh2-sys` update in Cargo and the 1.100 beta —
+  [rust-lang/ssh2-rs#373](https://github.com/rust-lang/ssh2-rs/issues/373),
+  [rust-lang/cargo#17692](https://github.com/rust-lang/cargo/pull/17692),
+  [rust-lang/cargo#17693](https://github.com/rust-lang/cargo/pull/17693)
 * Proposed the FCP to switch the `dev` profile to `line-tables-only` debuginfo,
   backing it with one consolidated benchmark report:
   41 to 62 percent smaller `target/` on fresh builds and 8 to 22 percent faster clean builds across community reports,
