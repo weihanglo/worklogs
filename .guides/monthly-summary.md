@@ -32,7 +32,7 @@ Group related activities into cohesive narratives showing progress on broader go
 
 ### 3. Write
 
-Follow narrative style from `.rules`.
+Follow narrative style from `AGENTS.md`.
 
 In monthly summaries,
 focus more on the big picture, business value, and the impact of the work.
