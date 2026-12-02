@@ -1,5 +1,53 @@
 # Weekly summaries
 
+## 2026-11-16
+
+* Shepherded Cargo's configuration layer into its own `cargo-util-config` crate,
+  with a generated JSON schema for `.cargo/config.toml` that closes a request open since 2023.
+  Took it through the team as a vibe check rather than an FCP, lined up the crates.io ownership steps,
+  and extracted config discovery into a `ConfigLoader` so the crate can own loading too.
+  Editors and third-party tools can now validate and read Cargo config without reimplementing it —
+  [rust-lang/cargo#17705](https://github.com/rust-lang/cargo/pull/17705),
+  [rust-lang/cargo#17708](https://github.com/rust-lang/cargo/pull/17708),
+  [rust-lang/cargo#12883](https://github.com/rust-lang/cargo/issues/12883),
+  [rust-lang/cargo#17745](https://github.com/rust-lang/cargo/pull/17745)
+* Completed FCP and merged the `dev` profile switch to `line-tables-only` debuginfo,
+  the biggest default change to the dev loop in years:
+  40 to 60 percent smaller `target/` directories and faster builds for everyone who never opens a debugger,
+  with `build.profile = "debug"` as the one-line way back —
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
+* Proposed the FCP to stop uplifting rlibs for good,
+  so `rlib` becomes an intermediate artifact reachable only through `--message-format=json`
+  and the metadata split can proceed without compatibility debates —
+  [rust-lang/cargo#17715](https://github.com/rust-lang/cargo/pull/17715),
+  [rust-lang/cargo#17278](https://github.com/rust-lang/cargo/issues/17278)
+* Proposed stabilizing the peak-memory column in `--timings`,
+  giving every user the missing memory dimension when diagnosing OOM-killed builds —
+  [rust-lang/cargo#17577](https://github.com/rust-lang/cargo/issues/17577)
+* Helped land the rustc parallel frontend's nightly default:
+  the jobserver token leak found at $WORK was fixed upstream from our patch,
+  and flagged for the team that two frontend threads is not the sweet spot my benchmarks found,
+  so Cargo's scheduling integration stays an open question before stabilization —
+  [rust-lang/rust#165854](https://github.com/rust-lang/rust/pull/165854),
+  [rust-lang/rust#162848](https://github.com/rust-lang/rust/pull/162848),
+  [#t-cargo > `--job-frontend=2` by default on nightly and blogpost review](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/.60--job-frontend.3D2.60.20by.20default.20on.20nightly.20and.20blogpost.20review/with/640154545)
+* Landed the rework of output mtime tracking,
+  so rebuild detection reads one timestamp file per unit instead of the newest output artifact,
+  removing the obstacle that hardlinked shared caches kept hitting —
+  [rust-lang/cargo#17732](https://github.com/rust-lang/cargo/pull/17732),
+  [rust-lang/cargo#17718](https://github.com/rust-lang/cargo/pull/17718),
+  [rust-lang/cargo#17453](https://github.com/rust-lang/cargo/issues/17453)
+* Opened a team-process question on whether t-cargo should keep using FCPs,
+  pointing out they conflate building team consensus with a claim of community review that rarely happens,
+  and that the RFC process's overhead is what pushes teams to invent ACP, MCP, and FCP workarounds —
+  [#t-cargo > Should t-cargo continue using FCP?](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Should.20t-cargo.20continue.20using.20FCP.3F/with/639508317)
+* Became the Cargo team champion for the "Modeling downstream registry divergence" project goal,
+  which covers mirrors and withheld crates, after the team agreed it is worth the exploration —
+  [rust-lang/goals#862](https://github.com/rust-lang/goals/pull/862)
+* Drafted the dependency-cooldown section of the Rust 1.100 release announcement —
+  [rust-lang/blog.rust-lang.org#2001](https://github.com/rust-lang/blog.rust-lang.org/pull/2001)
+
 ## 2026-11-09
 
 * Closed an option-injection hole in Cargo's CLI:
