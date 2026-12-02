@@ -1,5 +1,79 @@
 # Monthly summaries
 
+## 2026-07
+
+* Shipped, rolled back, and re-launched the build-dir layout v2 within the month.
+  Merged the stabilization after its FCP, crater run, and call for testing,
+  then coordinated the revert
+  once nightly showed large workspaces such as Zed failing with "argument list too long",
+  keeping the layout behind `-Zbuild-dir-new-layout` so the fixes were not on a shot clock.
+  Once the `-L` search paths were trimmed,
+  re-enabled it on nightly as a "scream test"
+  and fixed the tools it broke, such as rustc-perf's shim —
+  [rust-lang/cargo#16807](https://github.com/rust-lang/cargo/pull/16807),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010),
+  [rust-lang/cargo#17183](https://github.com/rust-lang/cargo/issues/17183),
+  [rust-lang/cargo#17191](https://github.com/rust-lang/cargo/pull/17191),
+  [rust-lang/cargo#17236](https://github.com/rust-lang/cargo/pull/17236),
+  [rust-lang/cargo#17258](https://github.com/rust-lang/cargo/pull/17258),
+  [rust-lang/rustc-perf#2509](https://github.com/rust-lang/rustc-perf/pull/2509).
+* Closed the biggest remaining reproducible-builds gaps in `-Ztrim-paths`.
+  Contributed path-remap inheritance to the `cc` crate,
+  so every build script using it stops leaking absolute paths into C objects,
+  and added `clang-cl.exe` support for Windows LLVM users.
+  Found that `--remap-path-scope=object` leaves local paths in dylib and proc-macro metadata,
+  now documented as a limitation after the compiler team confirmed diagnostics need them.
+  At $WORK this is the foundation for caching byte-identical artifacts —
+  [rust-lang/cc-rs#1794](https://github.com/rust-lang/cc-rs/pull/1794),
+  [rust-lang/cc-rs#593](https://github.com/rust-lang/cc-rs/issues/593),
+  [rust-lang/cc-rs#1799](https://github.com/rust-lang/cc-rs/pull/1799),
+  [rust-lang/rust#159621](https://github.com/rust-lang/rust/issues/159621),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137).
+* Ran the stabilization review of Cargo's linting system.
+  Dogfooded `build.warnings` in Cargo's own CI
+  and reviewed the fixes the review shook out:
+  an MSRV docs gap, a `redundant_readme` false positive,
+  a bound on the `unused_dependencies` traversal that could retain over 100 GiB on large workspaces,
+  and dropping the `new_implicit_minimum_version_req` lint after Zulip concerns —
+  [rust-lang/cargo#17195](https://github.com/rust-lang/cargo/pull/17195),
+  [rust-lang/cargo#17184](https://github.com/rust-lang/cargo/pull/17184),
+  [rust-lang/cargo#17206](https://github.com/rust-lang/cargo/issues/17206),
+  [rust-lang/cargo#17251](https://github.com/rust-lang/cargo/pull/17251),
+  [rust-lang/cargo#17249](https://github.com/rust-lang/cargo/pull/17249).
+* Fixed a stable-behavior regression in the 1.98 beta from June's host-config fix,
+  where `target.cfg(…)` runner and linker settings stopped applying to proc-macros and build scripts.
+  The investigation also surfaced how inconsistently proc-macro test binaries pick up target runners,
+  filed as a design issue with Miri maintainers engaged —
+  [rust-lang/cargo#17198](https://github.com/rust-lang/cargo/pull/17198),
+  [rust-lang/cargo#17200](https://github.com/rust-lang/cargo/issues/17200).
+* Led the team to the `dev`/`debug` profile split at the team sync,
+  so `dev` can later favor faster builds without breaking debugger workflows,
+  then reviewed the built-in `debug` profile that starts it
+  and merged disabling incremental compilation by default when `CI` is set,
+  sparing CI users wasted cache serialization and bloated caches —
+  [rust-lang/cargo#17214](https://github.com/rust-lang/cargo/pull/17214),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931),
+  [rust-lang/cargo#17220](https://github.com/rust-lang/cargo/pull/17220),
+  [rust-lang/cargo#11853](https://github.com/rust-lang/cargo/issues/11853).
+* Got `futures` 0.3.33 released
+  with the `FuturesUnordered::IntoIter` memory leak fix that had sat merged for a month,
+  a fix people at $WORK were waiting on.
+  Tracking down the release owner also put `rust-lang-owner` on every futures crate
+  and started trusted publishing, so the next release does not hinge on one person —
+  [#wg-async > futures-rs 0.3.33?](https://rust-lang.zulipchat.com/#narrow/channel/187312-wg-async/topic/.E2.9C.94.20futures-rs.200.2E3.2E33.3F/near/611129864),
+  [rust-lang/futures-rs#3005](https://github.com/rust-lang/futures-rs/pull/3005),
+  [rust-lang/team#2594](https://github.com/rust-lang/team/pull/2594).
+* Tended Cargo's git backend on both fronts:
+  shipped the libgit2 1.9.5 and 1.9.6 security fixes,
+  covering credential leaks to redirected hosts and several memory-safety CVEs,
+  and landed the batch of git source changes preparing the migration to CLI fetching,
+  including version detection for a clear minimum supported Git —
+  [rust-lang/git2-rs#1302](https://github.com/rust-lang/git2-rs/pull/1302),
+  [rust-lang/git2-rs#1305](https://github.com/rust-lang/git2-rs/pull/1305),
+  [rust-lang/cargo#17259](https://github.com/rust-lang/cargo/pull/17259),
+  [rust-lang/cargo#17243](https://github.com/rust-lang/cargo/pull/17243),
+  [rust-lang/cargo#17252](https://github.com/rust-lang/cargo/pull/17252).
+
 ## 2026-06
 
 * Shipped Cargo's security fixes to every channel with the security response group and the release team.
