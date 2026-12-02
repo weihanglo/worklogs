@@ -1,5 +1,122 @@
 # Monthly summaries
 
+## 2026-08
+
+* Drove the stabilization of Cargo's linting system from FCP to merge.
+  `[lints.cargo]` in manifests and workspaces now controls a first batch of manifest lints,
+  giving users a way to configure which Cargo warnings fire for the first time.
+  Then coordinated the fallout across rust-lang repositories,
+  where the Cargo submodule sync turned the new warnings into deny-warnings failures
+  in rustc, Clippy, and rustfmt,
+  in line with the plan to migrate Clippy's cargo lints into Cargo —
+  [rust-lang/cargo#17298](https://github.com/rust-lang/cargo/pull/17298),
+  [rust-lang/cargo#12235](https://github.com/rust-lang/cargo/issues/12235),
+  [rust-lang/rust#161789](https://github.com/rust-lang/rust/pull/161789),
+  [rust-lang/rust-clippy#17634](https://github.com/rust-lang/rust-clippy/pull/17634),
+  [rust-lang/rustfmt#7074](https://github.com/rust-lang/rustfmt/pull/7074).
+* Delivered the Cargo team's response to the crates.io supply chain attacks.
+  Took `min-publish-age`, the dependency cooldown,
+  from my own implementation in May through FCP to stable:
+  users can require dependencies to have been published for a minimum time before the resolver picks them,
+  giving scanners a window to catch malicious releases, with an escape hatch for critical updates.
+  Narrowed the stabilized surface
+  to avoid locking in the confusing `[registry]` versus `[registries.crates-io]` split,
+  and drove the companion FCP making `cargo install` honor a package's shipped `Cargo.lock` by default,
+  closing the gap the arrayref incident made concrete.
+  This was the most wanted response to the attacks —
+  [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
+  [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009),
+  [#t-cargo > `[registry]` vs `[registries.crates-io]`](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/.5Bregistry.5D.20vs.20.5Bregistries.2Ecrates-io.5D/with/615985096),
+  [rust-lang/cargo#17388](https://github.com/rust-lang/cargo/pull/17388),
+  [rust-lang/cargo#7169](https://github.com/rust-lang/cargo/issues/7169).
+* Took `-Ztrim-paths` from design to dogfooding by the compiler itself.
+  Landed the remap redesign agreed at the All-Hands,
+  then worked with Urgau from the compiler team to move rustc bootstrap onto it,
+  making the compiler and standard library the largest real-world user ahead of stabilization
+  and letting bootstrap delete its hand-maintained remap rules.
+  The two gaps that surfaced were fixed in Cargo and backported to 1.99
+  so the integration could be tested end to end —
+  [rust-lang/cargo#17302](https://github.com/rust-lang/cargo/pull/17302),
+  [rust-lang/cargo#17303](https://github.com/rust-lang/cargo/pull/17303),
+  [rust-lang/rust#161049](https://github.com/rust-lang/rust/pull/161049),
+  [rust-lang/cargo#17309](https://github.com/rust-lang/cargo/issues/17309),
+  [rust-lang/cargo#17366](https://github.com/rust-lang/cargo/pull/17366),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137).
+* Re-stabilized the build-dir layout v2 after its rollback in July.
+  Handled the first wave of nightly breakage from rustc wrappers and C toolchain test suites,
+  collected the use cases for stable access to intermediate artifacts into a tracking issue,
+  and signed off once the mitigations had baked for two weeks without reports
+  and most well-known tools had migrated.
+  Users get fixed binary shadowing on Windows,
+  no more intermediate-artifact collisions,
+  and builds that stop slowing down as artifacts pile up —
+  [rust-lang/cargo#17354](https://github.com/rust-lang/cargo/pull/17354),
+  [rust-lang/cargo#15010](https://github.com/rust-lang/cargo/issues/15010),
+  [rust-lang/cargo#17272](https://github.com/rust-lang/cargo/pull/17272),
+  [rust-lang/cargo#17287](https://github.com/rust-lang/cargo/issues/17287).
+* Sequenced and signed off on `-Zembed-metadata=no` becoming the nightly default
+  after reviewing it over several weeks.
+  Crate metadata is no longer duplicated into `.rlib` files,
+  shrinking `target/` substantially for every nightly user,
+  and the rollout was held until after the new build-dir layout so nightly defaults do not ping-pong.
+  This starts the testing period the Rust project needs before stabilizing it —
+  [rust-lang/cargo#17267](https://github.com/rust-lang/cargo/pull/17267),
+  [rust-lang/cargo#17374](https://github.com/rust-lang/cargo/pull/17374),
+  [rust-lang/blog.rust-lang.org#1910](https://github.com/rust-lang/blog.rust-lang.org/pull/1910).
+* Invested in how the Cargo team works.
+  Created the FCP adopting rust-lang/rust's LLM usage policy for Cargo,
+  giving contributors and reviewers clear expectations,
+  founded the `wg-build-script` working group
+  to tackle build script security, determinism, and performance
+  as the first step in delegating parts of Cargo to subgroups and expanding the team's capacity,
+  and joined the Rust moderation team as a venue moderator —
+  [rust-lang/cargo#17330](https://github.com/rust-lang/cargo/pull/17330),
+  [rust-lang/team#2709](https://github.com/rust-lang/team/pull/2709),
+  [rust-lang/cargo#14948](https://github.com/rust-lang/cargo/issues/14948),
+  [rust-lang/moderation-team#4](https://github.com/rust-lang/moderation-team/pull/4).
+* Shaped the team's two profile decisions and brought them to a close.
+  Completed the FCP for RFC 3924 `hints.min-opt-level`,
+  letting crates such as RSA, cargo-semver-checks, and candle
+  hint that they should be optimized even in dev builds while the top-level crate keeps control,
+  and merged the built-in `debug` profile,
+  the first step toward letting `dev` evolve for faster builds —
+  [rust-lang/rfcs#3924](https://github.com/rust-lang/rfcs/pull/3924),
+  [rust-lang/cargo#17334](https://github.com/rust-lang/cargo/issues/17334),
+  [rust-lang/cargo#17214](https://github.com/rust-lang/cargo/pull/17214),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931).
+* Kept two nightly regressions from reaching stable.
+  Merged the revert of forwarding `--verbose` to rustc and its backport to the 1.98 beta,
+  and caught the build-std sysroot refactor ignoring a custom `--sysroot` from RUSTFLAGS,
+  which broke `cargo careful test` and cross-compilation setups,
+  steering it to a revert backported to 1.99 —
+  [rust-lang/cargo#17314](https://github.com/rust-lang/cargo/pull/17314),
+  [rust-lang/cargo#17316](https://github.com/rust-lang/cargo/pull/17316),
+  [rust-lang/cargo#17351](https://github.com/rust-lang/cargo/issues/17351),
+  [rust-lang/cargo#17401](https://github.com/rust-lang/cargo/pull/17401).
+* Guided, reviewed, and merged the implementation of RFC 3416 `feature-metadata`,
+  a PR opened in early 2025 and picked up by a new contributor,
+  the groundwork for feature documentation and other per-feature metadata —
+  [rust-lang/cargo#15056](https://github.com/rust-lang/cargo/pull/15056),
+  [rust-lang/cargo#14157](https://github.com/rust-lang/cargo/issues/14157).
+* Prepared Cargo's git backend for Git 3.0 and CLI fetching.
+  Fixed an infinite loop upstream in libgit2 on truncated loose objects that the CLI-fetch tests uncovered,
+  kept `git gc` working under the `safe.bareRepository=explicit` default Git 3.0 will enforce,
+  and shipped the libgit2 1.9.7 security update as `libgit2-sys 0.18.8` —
+  [libgit2/libgit2#7346](https://github.com/libgit2/libgit2/pull/7346),
+  [rust-lang/cargo#17370](https://github.com/rust-lang/cargo/pull/17370),
+  [rust-lang/git2-rs#1310](https://github.com/rust-lang/git2-rs/pull/1310).
+* Shipped two smaller improvements that help users both at $WORK and in the community.
+  Merged the `build.fingerprint` config,
+  turning `-Zchecksum-freshness` from a switch into a config field,
+  a step toward stabilizing checksum-based rebuild detection
+  for filesystems with unreliable mtimes and for the remote caching work that cannot trust mtimes at all.
+  Fixed aws-lc-rs so its system-library build path exports `cargo:root`,
+  unblocking downstream `-sys` crates when building against a pre-installed AWS-LC,
+  a long-wanted capability in the community and at $WORK for cutting build time —
+  [rust-lang/cargo#17382](https://github.com/rust-lang/cargo/pull/17382),
+  [rust-lang/cargo#14136](https://github.com/rust-lang/cargo/issues/14136),
+  [aws/aws-lc-rs#1208](https://github.com/aws/aws-lc-rs/pull/1208).
+
 ## 2026-07
 
 * Shipped, rolled back, and re-launched the build-dir layout v2 within the month.
