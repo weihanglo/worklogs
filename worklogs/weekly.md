@@ -1,5 +1,59 @@
 # Weekly summaries
 
+## 2026-09-28
+
+* Helped and facilitated the position of the full-time Maintainer in Residence for Scott Schafer for the Cargo project.
+  A funded full-time maintainer is capacity the team has not had before —
+  [rust-lang/blog.rust-lang.org#1948](https://github.com/rust-lang/blog.rust-lang.org/pull/1948),
+  [rust-lang/cargo#17471](https://github.com/rust-lang/cargo/pull/17471)
+* Landed the first stack of RFC 3875 explicit builtin dependencies,
+  the `builtin = true` manifest syntax and a builtin source kind behind an unstable gate,
+  which is how the build-std project goal will learn which std crates to build from the crate graph.
+  Flagged that baking the sysroot path into the source identity
+  would leak into `-Cmetadata` hashes across machines —
+  [rust-lang/cargo#17498](https://github.com/rust-lang/cargo/pull/17498),
+  [rust-lang/cargo#17513](https://github.com/rust-lang/cargo/pull/17513),
+  [rust-lang/cargo#16960](https://github.com/rust-lang/cargo/issues/16960)
+* Closed two more gaps on the `feature-metadata` stabilization path through mentoring a new contributor —
+  [rust-lang/cargo#17507](https://github.com/rust-lang/cargo/issues/17507),
+  [rust-lang/cargo#17517](https://github.com/rust-lang/cargo/pull/17517),
+  [rust-lang/cargo#17509](https://github.com/rust-lang/cargo/pull/17509)
+* Merged `build.profile` and `install.profile` for Rust 1.101,
+  the transition story that lets users pin today's `debug` profile before `dev` changes its defaults.
+  This is a step towards chagning the default settings in the `dev` profile,
+  so save disk spaces and speed up compilation —
+  [rust-lang/cargo#17215](https://github.com/rust-lang/cargo/pull/17215),
+  [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
+  [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
+* Kicked off a t-cargo thread on a naive rustc parallel-frontend integration.
+  There are a couple of potential combinations that may preform better than 
+  an unconditional `--job-frontend=2`.
+  Proposed an unstable `-Zjob-schedule` flag so such scheduling experiments can run on nightly —
+  [#t-cargo > A naive rustc `--job-frontend` integration](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/A.20naive.20rustc.20.60--job-frontend.60.20integration/with/626893138)
+* Accepted adding per-unit peak memory to `--timings` behind a nightly `-Zmem-stats`,
+  the measurement step before Cargo can be smarter about parallelism on memory-constrained machines.
+  This is a feature at $WORK we'd love to integrate early —
+  [rust-lang/cargo#17520](https://github.com/rust-lang/cargo/issues/17520),
+  [rust-lang/rust#163395](https://github.com/rust-lang/rust/issues/163395)
+* Contributed `.rmeta` artifact-notification streaming to sccache,
+  so Cargo's pipelined builds no longer wait for a cache miss to finish before starting dependents,
+  a sizeable win for large workspaces.
+  This saved a couple of minutes for some larger workspaces at $WORK —
+  [mozilla/sccache#2875](https://github.com/mozilla/sccache/pull/2875)
+* Landed the fix for `cargo::unused_dependencies` false positives when static libs are skipped
+  and rushed the submodule sync before the 1.100 beta branched,
+  so users meet the new lint without a false positive on first exposure —
+  [rust-lang/cargo#17515](https://github.com/rust-lang/cargo/pull/17515)
+* Completed the FCP to stop setting `OUT_DIR` when running binaries,
+  undoing an accidental 1.77 regression that contradicted the docs —
+  [rust-lang/cargo#17456](https://github.com/rust-lang/cargo/issues/17456),
+  [rust-lang/cargo#17503](https://github.com/rust-lang/cargo/pull/17503)
+* Weighed in on how build scripts fit the checksum-freshness stabilization,
+  proposing to keep the existing `rerun-if-changed` directive
+  by pairing checksums with the `invoked.timestamp` guard against edits during a build,
+  so build scripts need no new directive or MSRV bump —
+  [#t-cargo/build-script > Transitioning from mtimes to checksums](https://rust-lang.zulipchat.com/#narrow/channel/628857-t-cargo.2Fbuild-script/topic/Transitioning.20from.20mtimes.20to.20checksums/near/626895157)
+
 ## 2026-09-21
 
 * Proposed stabilizing `profile.trim-paths` by opening the stabilization report and its FCP,
