@@ -1,5 +1,66 @@
 # Weekly summaries
 
+## 2026-11-30
+
+* Pulled the `dev` profile debuginfo change back to nightly-only after the team weighed the pushback,
+  including from a JetBrains engineering lead, buying time to make the new default discoverable first.
+  Landed the first of those signals:
+  the `Finished` line now says `partial debuginfo`,
+  and every command that defaults to `dev` points at `--profile debug` —
+  [rust-lang/cargo#17797](https://github.com/rust-lang/cargo/pull/17797),
+  [rust-lang/cargo#17788](https://github.com/rust-lang/cargo/issues/17788),
+  [rust-lang/cargo#17798](https://github.com/rust-lang/cargo/pull/17798),
+  [rust-lang/cargo#17796](https://github.com/rust-lang/cargo/pull/17796)
+* Shipped `-Zgit=checkout` that
+  git dependencies are now checked out with the Git CLI when it is available,
+  about twice as fast as libgit2 even single-threaded.
+  [rust-lang/cargo#17813](https://github.com/rust-lang/cargo/pull/17813),
+  [rust-lang/cargo#17758](https://github.com/rust-lang/cargo/issues/17758),
+  [rust-lang/cargo#17818](https://github.com/rust-lang/cargo/pull/17818)
+* Moved `cargo fix`'s dirty-tree check from libgit2 to gitoxide, following `cargo package`,
+  and opened the issue that sequences the rest of the libgit2 removal —
+  [rust-lang/cargo#17823](https://github.com/rust-lang/cargo/pull/17823),
+  [rust-lang/cargo#17824](https://github.com/rust-lang/cargo/issues/17824)
+* Reviewed and landed the removal of the legacy build-dir layout,
+  deleting 4,000 lines of dual-layout code and tests now that v2 has been stable since 1.100 without reports.
+  Review caught tests that had only ever been mirrored to the legacy suite, so they were ported first —
+  [rust-lang/cargo#17827](https://github.com/rust-lang/cargo/pull/17827),
+  [rust-lang/cargo#17182](https://github.com/rust-lang/cargo/issues/17182)
+* Bumped git2-rs to libgit2 2.0.0-rc.1 and used the breaking release to land a backlog of soundness fixes:
+  lifetimes tied to `Repository` and `Odb`, mutable borrows for namespace and workdir changes,
+  `Result` instead of panics on invalid input, and `unsafe` on racy global setters.
+  Reftable repository support landed on top, readying Cargo for Git v3's default —
+  [rust-lang/git2-rs#1363](https://github.com/rust-lang/git2-rs/pull/1363),
+  [rust-lang/git2-rs#1353](https://github.com/rust-lang/git2-rs/pull/1353),
+  [rust-lang/git2-rs#1362](https://github.com/rust-lang/git2-rs/pull/1362),
+  [rust-lang/git2-rs#1360](https://github.com/rust-lang/git2-rs/pull/1360)
+* Completed the cross-team FCP and merged the registry-withholding RFC,
+  giving crates.io a reversible quarantine for crates under security investigation instead of deletion,
+  with tracking issues opened in Cargo, crates.io, and docs.rs —
+  [rust-lang/rfcs#4016](https://github.com/rust-lang/rfcs/pull/4016),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821)
+* Completed FCP and merged the debuggers' unremap loading in rust-lang/rust,
+  then held the line in the backport debate:
+  delaying `trim-paths` is no longer trivial since bootstrap depends on it,
+  so either the small change is backported to 1.101
+  or early adopters accept the debugger support documented as unstable —
+  [rust-lang/rust#163910](https://github.com/rust-lang/rust/pull/163910),
+  [#t-compiler/backports > #163910: beta-nominated](https://rust-lang.zulipchat.com/#narrow/channel/474880-t-compiler.2Fbackports/topic/.23163910.3A.20beta-nominated/near/644227486)
+* Filed the data showing the parallel frontend's nightly default
+  took windows-gnu stack overflows in Cargo's CI from zero to roughly 9 percent of jobs,
+  and proposed a rustc fix that joins worker threads before the main thread exits —
+  [rust-lang/rust#166530](https://github.com/rust-lang/rust/issues/166530),
+  [rust-lang/rust#166322](https://github.com/rust-lang/rust/pull/166322)
+* Opened the stabilization PR for peak-memory tracking in `--timings` after its FCP completed,
+  targeting 1.103 —
+  [rust-lang/cargo#17826](https://github.com/rust-lang/cargo/pull/17826),
+  [rust-lang/cargo#17577](https://github.com/rust-lang/cargo/issues/17577)
+* Signed off on the shared-storage foundation for cross-workspace artifact deduplication landing on nightly
+  as a baseline to benchmark against,
+  asking for the open questions to move to a tracking issue —
+  [rust-lang/cargo#17512](https://github.com/rust-lang/cargo/pull/17512),
+  [rust-lang/cargo#17453](https://github.com/rust-lang/cargo/issues/17453)
+
 ## 2026-11-23
 
 * Finished moving config loading into `cargo-util-config`:
