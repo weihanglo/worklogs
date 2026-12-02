@@ -1,5 +1,106 @@
 # Monthly summaries
 
+## 2026-10
+
+* Stabilized `profile.trim-paths` for Rust 1.101 after driving its FCP,
+  then kept the whole stack moving across teams.
+  Proposed stabilizing the debuggers' unremap loading with t-compiler,
+  lined up the doctest and `cargo doc` gaps with t-rustdoc before their remap scopes stabilized,
+  opened the team discussion on making `object` the default for built-in profiles,
+  and made binaries reproduce across checkouts
+  by dropping path dependencies' absolute paths from the `-Cmetadata` hash.
+  This is the foundation for build cache sharing and privacy;
+  at $WORK we can finally use it on stable —
+  [rust-lang/cargo#17488](https://github.com/rust-lang/cargo/pull/17488),
+  [rust-lang/cargo#12137](https://github.com/rust-lang/cargo/issues/12137),
+  [rust-lang/rust#163910](https://github.com/rust-lang/rust/pull/163910),
+  [rust-lang/cargo#17586](https://github.com/rust-lang/cargo/issues/17586),
+  [rust-lang/cargo#17624](https://github.com/rust-lang/cargo/pull/17624),
+  [rust-lang/cargo#15122](https://github.com/rust-lang/cargo/issues/15122).
+* Advanced Cargo's git stack at both ends.
+  Made the Git CLI the default fetch backend when `git` is present,
+  falling back to libgit2 otherwise,
+  so users get their own git config, credentials, and proxies for free and faster fetches,
+  and landed the future-incompat warning for the fallback
+  as the next step toward removing lib-based fetching.
+  Cleared the git2-rs review backlog as libgit2 2.0.0-rc.1 landed upstream,
+  readying the crate for the v2 bump —
+  [rust-lang/cargo#17329](https://github.com/rust-lang/cargo/pull/17329),
+  [rust-lang/cargo#17568](https://github.com/rust-lang/cargo/pull/17568),
+  [rust-lang/cargo#17227](https://github.com/rust-lang/cargo/issues/17227),
+  [rust-lang/git2-rs#1308](https://github.com/rust-lang/git2-rs/pull/1308),
+  [rust-lang/git2-rs#1249](https://github.com/rust-lang/git2-rs/pull/1249),
+  [rust-lang/git2-rs#1234](https://github.com/rust-lang/git2-rs/pull/1234).
+* Triaged the 1.100 beta's crater fallout with the release team.
+  Separated the expected build-dir v2 breakage from the one real regression,
+  fixed and backported it alongside the dotted target-tuple rustflags fix,
+  and set the deprecation plan for the manifest misconfiguration it exposed,
+  based on an analysis of every crates.io manifest.
+  Also drafted the Cargo section of the release notes —
+  [rust-lang/rust#164098](https://github.com/rust-lang/rust/issues/164098),
+  [rust-lang/cargo#17589](https://github.com/rust-lang/cargo/pull/17589),
+  [rust-lang/cargo#17594](https://github.com/rust-lang/cargo/pull/17594),
+  [rust-lang/rust#164324](https://github.com/rust-lang/rust/pull/164324),
+  [rust-lang/cargo#17579](https://github.com/rust-lang/cargo/issues/17579),
+  [rust-lang/rust#163811](https://github.com/rust-lang/rust/issues/163811).
+* Drove the `-Zembed-metadata` stabilization
+  as the Cargo champion of the target-directory-size project goal.
+  When an ecosystem sweep found tools consuming uplifted rlibs,
+  worked through the trade-offs with rustc, compiler folks, and Bevy's dylib users in one thread,
+  re-sequenced the plan to stop uplifting rlibs first,
+  and landed that on nightly the day after the team decision.
+  Making rlibs private frees Cargo and rustc to split metadata out
+  and to reuse check/build work without a compatibility fight each time —
+  [rust-lang/cargo#17533](https://github.com/rust-lang/cargo/pull/17533),
+  [#t-cargo > Usage of -Zno-embed-metadata](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Usage.20of.20-Zno-embed-metadata/near/633481654),
+  [rust-lang/cargo#17621](https://github.com/rust-lang/cargo/pull/17621),
+  [rust-lang/cargo#17278](https://github.com/rust-lang/cargo/issues/17278),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830).
+* Set the direction for build caches that survive a relocation.
+  Proposed trimming fingerprint paths under `trim-paths`,
+  ending a 2022 complaint that moving `CARGO_HOME` rebuilds everything in CI,
+  reviewed the remote-cache design
+  and the `cargo clean gc` tracking of stale target directories that build on it,
+  and fixed sccache so cached artifacts stop carrying another machine's dep-info paths.
+  People at $WORK and outside had been patching Cargo for this; they no longer need to.
+  The remaining piece, dep-info's deliberately absolute paths, needs a rustc-side remap story —
+  [rust-lang/cargo#17556](https://github.com/rust-lang/cargo/pull/17556),
+  [rust-lang/cargo#10915](https://github.com/rust-lang/cargo/issues/10915),
+  [rust-lang/cargo#17573](https://github.com/rust-lang/cargo/pull/17573),
+  [mozilla/sccache#2894](https://github.com/mozilla/sccache/pull/2894),
+  [rust-lang/cargo#17571](https://github.com/rust-lang/cargo/issues/17571),
+  [#t-cargo > Cargo remote cache / deduplication design](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Cargo.20remote.20cache.20.2F.20deduplication.20design/near/632294345),
+  [rust-lang/cargo#17524](https://github.com/rust-lang/cargo/pull/17524).
+* Reviewed the registry-withholding RFC
+  and the crates-io supply-chain-hardening project goal that frames it.
+  Registries get a reversible quarantine for crates under security investigation instead of deletion.
+  $WORK funds this work, the RFC and the project goal alike —
+  [rust-lang/rfcs#4016](https://github.com/rust-lang/rfcs/pull/4016),
+  [rust-lang/goals#795](https://github.com/rust-lang/goals/pull/795).
+* Mentored a $WORK colleague through landing `-Zmem-stats`,
+  peak memory per build unit in `--timings`,
+  one of the first LLM-assisted contributions under the new policy
+  with me as the pre-arranged reviewer,
+  then folded the numbers into the main unit table with sortable columns.
+  The team finally has data for OOM-prone parallel builds instead of guesses —
+  [rust-lang/cargo#17531](https://github.com/rust-lang/cargo/pull/17531),
+  [rust-lang/cargo#17631](https://github.com/rust-lang/cargo/pull/17631),
+  [rust-lang/cargo#17577](https://github.com/rust-lang/cargo/issues/17577).
+* Completed the consumption side of pre-release pinning
+  with `[patch]` support under `-Zprerelease`,
+  the last place that ignored a pinned pre-release.
+  At $WORK we are waiting on this —
+  [rust-lang/cargo#17613](https://github.com/rust-lang/cargo/pull/17613),
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290).
+* Set the example the build-script working group wants:
+  deleted two of Cargo's own build scripts
+  by dogfooding `build-rs` and moving man-page embedding to an xtask,
+  and weighed in on the `cargo-guard` allow-list experiment,
+  flagging that depending on unstable `host.runner` would lock out stable users —
+  [rust-lang/cargo#17640](https://github.com/rust-lang/cargo/pull/17640),
+  [rust-lang/cargo#17638](https://github.com/rust-lang/cargo/pull/17638),
+  [#t-cargo/build-script > build script allow list experiment: cargo-guard](https://rust-lang.zulipchat.com/#narrow/channel/628857-t-cargo.2Fbuild-script/topic/build.20script.20allow.20list.20experiment.3A.20cargo-guard/near/633044790).
+
 ## 2026-09
 
 * Grew the Cargo team.
