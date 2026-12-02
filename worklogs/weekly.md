@@ -1,5 +1,58 @@
 # Weekly summaries
 
+## 2026-11-02
+
+* Shipped a security fix for `libz-sys`,
+  whose build script printed the entire build environment, secrets included, into `target/`
+  where CI caches pick it up, the same pattern as the Miri incident in September.
+  Fixed it upstream, published the advisory, and filed the RustSec entry at the security response group's request —
+  [rust-lang/libz-sys#280](https://github.com/rust-lang/libz-sys/pull/280),
+  [GHSA-8p3x-q3q3-q3v5](https://github.com/rust-lang/libz-sys/security/advisories/GHSA-8p3x-q3q3-q3v5),
+  [rustsec/advisory-db#3458](https://github.com/rustsec/advisory-db/pull/3458)
+* Fixed a regression from the async registry refactor
+  where HTTP 410 and 451 responses for taken-down crates became fatal errors,
+  breaking resolver backtracking and `[patch]` for anyone depending on a crate removed for legal reasons —
+  [rust-lang/cargo#17665](https://github.com/rust-lang/cargo/pull/17665)
+* Completed FCP and merged the `required-targets` RFC,
+  letting packages declare target requirements so workspace-wide commands skip them instead of failing,
+  and opened the tracking issue with the open questions for implementers —
+  [rust-lang/rfcs#4013](https://github.com/rust-lang/rfcs/pull/4013),
+  [rust-lang/cargo#17671](https://github.com/rust-lang/cargo/issues/17671)
+* Prepared git2-rs for the libgit2 2.0 bump as a breaking release:
+  removed APIs deprecated for years, added bindings for libgit2's replacements,
+  and pinned the behaviors v2 changes in tests so the bump shows each one as a diff —
+  [rust-lang/git2-rs#1326](https://github.com/rust-lang/git2-rs/pull/1326),
+  [rust-lang/git2-rs#1325](https://github.com/rust-lang/git2-rs/pull/1325),
+  [rust-lang/git2-rs#1329](https://github.com/rust-lang/git2-rs/pull/1329)
+* Shaped the design for checksum-based freshness of build outputs, the piece hardlinked caches need.
+  Showed with a two-package example that output mtimes propagate staleness across Cargo invocations,
+  so they cannot simply be dropped,
+  and pushed for reproducible checksums over random output ids —
+  [rust-lang/cargo#17626](https://github.com/rust-lang/cargo/issues/17626),
+  [rust-lang/cargo#14136](https://github.com/rust-lang/cargo/issues/14136)
+* Landed the warning for `[lib]` targets that combine `proc-macro = true` with a non-proc-macro `crate-type`,
+  the first step of the deprecation plan agreed the week before —
+  [rust-lang/cargo#17641](https://github.com/rust-lang/cargo/pull/17641),
+  [rust-lang/cargo#17579](https://github.com/rust-lang/cargo/issues/17579)
+* Landed suppression of rustc's `dead_code_pub_in_binary` lint for library test units,
+  where it fired false positives under `cargo check --all-targets`,
+  judging the minimal fix needs no FCP —
+  [rust-lang/cargo#17608](https://github.com/rust-lang/cargo/pull/17608),
+  [rust-lang/cargo#17619](https://github.com/rust-lang/cargo/issues/17619)
+* Steered the long-running request to expose VCS information to builds,
+  proposing to scope it to the primary packages of the current build, as Go's `BuildInfo` does,
+  rather than leak it into every transitive library.
+  This is a step toward reducing unnecessary build script usage —
+  [rust-lang/cargo#11456](https://github.com/rust-lang/cargo/issues/11456)
+* Landed fixes to the published manifest JSON schema
+  (integer `opt-level`, `metabuild`, workspace-inherited `rust-version`),
+  restoring editor validation for those fields,
+  and connected the effort to the upcoming config schema so the two share helpers —
+  [rust-lang/cargo#17660](https://github.com/rust-lang/cargo/pull/17660),
+  [rust-lang/cargo#17643](https://github.com/rust-lang/cargo/issues/17643)
+* Signed up to give Cargo review support for the Relink Don't Rebuild project goal —
+  [rust-lang/goals#722](https://github.com/rust-lang/goals/pull/722)
+
 ## 2026-10-26
 
 * Drove the team decision to stop uplifting rlibs as final artifacts before stabilizing `-Zembed-metadata`,
