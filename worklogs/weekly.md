@@ -1,5 +1,61 @@
 # Weekly summaries
 
+## 2026-10-19
+
+* Shipped two 1.100 beta fixes through the beta submodule update:
+  the `-L` pruning regression for libraries that set both `proc-macro = true` and a `crate-type`,
+  and the dotted target-tuple fallback that still skipped rustflags for embedded targets.
+  Confirmed on Zulip that the rest of the crater noise was expected build-dir v2 breakage,
+  so the stabilization did not need to slip again —
+  [rust-lang/cargo#17589](https://github.com/rust-lang/cargo/pull/17589),
+  [rust-lang/cargo#17594](https://github.com/rust-lang/cargo/pull/17594),
+  [rust-lang/rust#164324](https://github.com/rust-lang/rust/pull/164324),
+  [#t-cargo > Breakage from (probably) build-dir v2](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Breakage.20from.20.28probably.29.20build-dir.20v2/near/631643337)
+* Opened the discussion on making `trim-paths = "object"` the default for built-in profiles now that it is stable,
+  for privacy when distributing binaries and for byte-identical artifacts that caches can share.
+  Started collecting the tool-compatibility story needed before flipping it,
+  and rustdoc nesting its `documentation` scope under `object` keeps Cargo's three variants enough for doc builds too —
+  [rust-lang/cargo#17586](https://github.com/rust-lang/cargo/issues/17586),
+  [rust-lang/rust#164279](https://github.com/rust-lang/rust/pull/164279)
+* Steered the `-Zembed-metadata` stabilization around the ecosystem sweep that found tools consuming uplifted rlibs,
+  proposing to slim only intermediate artifacts first and defer dylibs.
+  This set up the team's decision to stop uplifting rlibs before stabilizing —
+  [#t-cargo > Usage of -Zno-embed-metadata](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Usage.20of.20-Zno-embed-metadata/near/632300105),
+  [rust-lang/cargo#17533](https://github.com/rust-lang/cargo/pull/17533)
+* Reviewed the Cargo remote-cache and deduplication design,
+  getting concurrent use across worktrees and CI pipelines written down as a goal
+  and flagging that dep-info's deliberately absolute paths need a remap story before outputs can be shared —
+  [#t-cargo > Cargo remote cache / deduplication design](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Cargo.20remote.20cache.20.2F.20deduplication.20design/near/632294345),
+  [rust-lang/cargo#17571](https://github.com/rust-lang/cargo/issues/17571)
+* Started reviewing tracking every workspace's target and build directories in the global cache tracker,
+  so `cargo clean gc` can finally reap the stale `target/` directories that eat disks,
+  flagging the risk of deleting a directory a user later repurposed —
+  [rust-lang/cargo#17524](https://github.com/rust-lang/cargo/pull/17524)
+* Reviewed the `required-targets` RFC,
+  which lets packages declare target requirements so workspace-wide commands skip them instead of failing.
+  Asked for `cargo metadata` to expose the field so tools can build precise CI matrices,
+  and for a summary line of skipped packages —
+  [rust-lang/rfcs#4013](https://github.com/rust-lang/rfcs/pull/4013)
+* Cleared the git2-rs review backlog as libgit2 2.0.0-rc.1 landed upstream:
+  merged the CString panic reduction, config-from-string bindings, and a `merge_file` initialization fix,
+  and closed PRs superseded or stuck since 2020, readying the crate for the v2 bump —
+  [rust-lang/git2-rs#1308](https://github.com/rust-lang/git2-rs/pull/1308),
+  [rust-lang/git2-rs#1249](https://github.com/rust-lang/git2-rs/pull/1249),
+  [rust-lang/git2-rs#1315](https://github.com/rust-lang/git2-rs/pull/1315),
+  [rust-lang/git2-rs#1234](https://github.com/rust-lang/git2-rs/pull/1234)
+* Landed deduplicated `--features` shell completions across workspace members,
+  showing which packages provide a shared feature instead of dropping all but one —
+  [rust-lang/cargo#17574](https://github.com/rust-lang/cargo/pull/17574),
+  [rust-lang/cargo#17448](https://github.com/rust-lang/cargo/issues/17448)
+* Declined a hardcoded reserved-crate-name check for `cargo publish --dry-run`
+  after confirming with crates.io that the list lives in their database and changes by admin action,
+  pointing the effort at a registry-side validation API instead —
+  [rust-lang/cargo#17581](https://github.com/rust-lang/cargo/issues/17581)
+* Fixed sccache treating clang's `-resource-dir` as a second input file,
+  which had marked every compile carrying it as uncacheable.
+  This is a patch upstreamed from $WORK —
+  [mozilla/sccache#2903](https://github.com/mozilla/sccache/pull/2903)
+
 ## 2026-10-12
 
 * Completed FCP and merged the stabilization of `profile.trim-paths` for Rust 1.101.
