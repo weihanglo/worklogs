@@ -1,5 +1,60 @@
 # Weekly summaries
 
+## 2026-10-26
+
+* Drove the team decision to stop uplifting rlibs as final artifacts before stabilizing `-Zembed-metadata`,
+  and landed the nightly fast-track the next day.
+  Making rlibs private frees Cargo and rustc to split metadata out
+  and to experiment with check/build reuse without a compatibility fight each time —
+  [#t-cargo > Usage of -Zno-embed-metadata](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Usage.20of.20-Zno-embed-metadata/near/633481654),
+  [rust-lang/cargo#17621](https://github.com/rust-lang/cargo/pull/17621),
+  [rust-lang/cargo#17278](https://github.com/rust-lang/cargo/issues/17278)
+* Made binaries reproducible across checkout locations under `trim-paths`
+  by dropping path dependencies' absolute paths from the `-Cmetadata` hash,
+  and proposed the FCP for the matching fingerprint sanitization.
+  Wrote down the remaining gap for byte-identical rlibs:
+  the unit hash still carries absolute paths and will need content checksums to drop them safely —
+  [rust-lang/cargo#17624](https://github.com/rust-lang/cargo/pull/17624),
+  [rust-lang/cargo#13586](https://github.com/rust-lang/cargo/issues/13586),
+  [rust-lang/cargo#17556](https://github.com/rust-lang/cargo/pull/17556),
+  [rust-lang/cargo#15122](https://github.com/rust-lang/cargo/issues/15122)
+* Set the deprecation plan for manifests that combine `proc-macro = true` with a non-proc-macro `crate-type`.
+  An analysis of every crates.io manifest showed the affected packages are misconfigured and have no reverse dependencies,
+  so the team will warn now and reject only after several releases —
+  [rust-lang/cargo#17579](https://github.com/rust-lang/cargo/issues/17579)
+* Reopened a 2023 `cargo publish` papercut:
+  since Cargo now verifies the whole workspace against a local index overlay before publishing anything,
+  it no longer needs to wait for each dependency to appear upstream before publishing its dependents.
+  Got crates.io's go-ahead to drop the wait —
+  [rust-lang/cargo#11616](https://github.com/rust-lang/cargo/issues/11616)
+* Completed the consumption side of pre-release pinning:
+  `[patch]` entries now match pre-release requirements under `-Zprerelease`,
+  the last place that ignored a pinned pre-release.
+  At $WORK we are waiting on this —
+  [rust-lang/cargo#17613](https://github.com/rust-lang/cargo/pull/17613),
+  [rust-lang/cargo#13290](https://github.com/rust-lang/cargo/issues/13290)
+* Folded the `-Zmem-stats` peak-memory numbers into the main `--timings` unit table and made its columns sortable,
+  so the report reads as one table ahead of stabilization —
+  [rust-lang/cargo#17631](https://github.com/rust-lang/cargo/pull/17631),
+  [rust-lang/cargo#17577](https://github.com/rust-lang/cargo/issues/17577)
+* Dogfooded the team's own `build-rs` crate and moved Cargo's man-page embedding to an xtask,
+  deleting two of Cargo's own build scripts.
+  Fewer build scripts in Cargo itself is the example the build-script working group wants to set —
+  [rust-lang/cargo#17640](https://github.com/rust-lang/cargo/pull/17640),
+  [rust-lang/cargo#17638](https://github.com/rust-lang/cargo/pull/17638),
+  [rust-lang/cargo#17637](https://github.com/rust-lang/cargo/pull/17637)
+* Reviewed a Windows startup-time improvement that delay-loads system DLLs most commands never touch,
+  pressing for the DLL list to be documented so it stays maintainable —
+  [rust-lang/cargo#17623](https://github.com/rust-lang/cargo/pull/17623)
+* Weighed in on the build-script allow-list experiment in the build-script working group,
+  flagging that building it on the unstable `host.runner` would lock out stable users
+  and floating a revset-like syntax for the allow list —
+  [#t-cargo/build-script > build script allow list experiment: cargo-guard](https://rust-lang.zulipchat.com/#narrow/channel/628857-t-cargo.2Fbuild-script/topic/build.20script.20allow.20list.20experiment.3A.20cargo-guard/near/633044790),
+  [rust-lang/cargo#13681](https://github.com/rust-lang/cargo/issues/13681)
+* Acted as moderator to restrict an account running LLM automation against Cargo pull requests,
+  under the organization-wide spam policy —
+  [rust-lang/cargo#17618](https://github.com/rust-lang/cargo/pull/17618)
+
 ## 2026-10-19
 
 * Shipped two 1.100 beta fixes through the beta submodule update:
