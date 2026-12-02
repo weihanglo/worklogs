@@ -1,5 +1,59 @@
 # Monthly summaries
 
+## 2026-03
+
+* Coordinated the Cargo side of the Rust 1.94.1 point release and kept the 1.95 beta clean.
+  Tracked down the upstream curl change behind the FreeBSD certificate failure
+  that had pinned Cargo to an old curl-sys since December,
+  fixed the Windows link break the bump exposed,
+  and backported the `cargo package` truncation fix and a `cargo script` lint regression.
+  FreeBSD users got working TLS back without waiting for 1.95 —
+  [alexcrichton/curl-rust#632](https://github.com/alexcrichton/curl-rust/issues/632),
+  [rust-lang/cargo#16786](https://github.com/rust-lang/cargo/pull/16786),
+  [rust-lang/cargo#16787](https://github.com/rust-lang/cargo/pull/16787),
+  [alexcrichton/curl-rust#643](https://github.com/alexcrichton/curl-rust/pull/643),
+  [rust-lang/rust#154343](https://github.com/rust-lang/rust/pull/154343),
+  [rust-lang/cargo#16688](https://github.com/rust-lang/cargo/pull/16688),
+  [rust-lang/cargo#16713](https://github.com/rust-lang/cargo/pull/16713).
+* Hardened git dependency handling.
+  Fixed a 1.94 regression for `.gitmodules` using SCP-like URLs,
+  mentoring a first-time contributor through it,
+  landed fetching of non-standard refs such as Gerrit's `refs/changes/...`,
+  and traced an `includeIf` config failure to libgit2.
+  Each one had been blocking real users on hosts other than GitHub —
+  [rust-lang/cargo#16727](https://github.com/rust-lang/cargo/pull/16727),
+  [rust-lang/cargo#16744](https://github.com/rust-lang/cargo/pull/16744),
+  [rust-lang/cargo#16768](https://github.com/rust-lang/cargo/pull/16768),
+  [rust-lang/cargo#16751](https://github.com/rust-lang/cargo/issues/16751).
+* Started reviewing the migration of registry networking to `async`,
+  which opens the door to HTTP backends other than curl
+  and, eventually, to dropping native dependencies from Cargo.
+  Settled the libcurl minimum-version question it raised
+  in favor of not blocking on old tier-2 systems —
+  [rust-lang/cargo#16745](https://github.com/rust-lang/cargo/pull/16745),
+  [#t-cargo > requiring curl 7.68?](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/curl.20on.20macOS/near/581149095),
+  [rust-lang/cargo#16783](https://github.com/rust-lang/cargo/issues/16783).
+* Pushed the rustdoc integration forward on several fronts.
+  Wrote the stabilization report for `rustdoc --emit`,
+  which Cargo's precise doc rebuild tracking and docs.rs both depend on,
+  benchmarked why Cargo should not hardlink per-crate docs for mergeable cross-crate info,
+  and kicked off the team decision on `target.'cfg(..)'.rustdocflags`
+  that cargo-semver-checks users kept tripping over —
+  [rust-lang/rust#146220](https://github.com/rust-lang/rust/pull/146220),
+  [rust-lang/cargo#16739](https://github.com/rust-lang/cargo/pull/16739),
+  [rust-lang/rust#130676](https://github.com/rust-lang/rust/issues/130676),
+  [rust-lang/cargo#16761](https://github.com/rust-lang/cargo/issues/16761).
+* Pinned down the rustc query-depth overflow that 1.94 triggers on deeply nested async fns,
+  which broke builds at $WORK across many packages using `aws-sdk-*` and other async crates.
+  A first fix was withdrawn after review,
+  but the consolidated measurements and reproducer now anchor the open tracking issue for a proper fix —
+  [rust-lang/rust#153620](https://github.com/rust-lang/rust/pull/153620),
+  [rust-lang/rust#152942](https://github.com/rust-lang/rust/issues/152942).
+* Landed the split of the `build-dir` lock from the `artifact-dir` lock,
+  so fine-grained locking works in the default layout
+  and concurrent agent worktrees stop serializing on one lock —
+  [rust-lang/cargo#16708](https://github.com/rust-lang/cargo/pull/16708).
+
 ## 2026-02
 
 * Brought the `diffy` fork to near-complete `git format-patch` compatibility,
