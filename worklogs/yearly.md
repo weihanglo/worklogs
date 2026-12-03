@@ -16,7 +16,8 @@ Rust 1.100 brought the Cargo linting system,
 the `min-publish-age` dependency cooldown that answered the crates.io supply chain attacks,
 and the new build directory layout;
 Rust 1.101 stabilizes `trim-paths`, years after its RFC.
-Became the Cargo champion for three 2026 Rust Project Goals
+Became co-lead of the Cargo team in July,
+and the Cargo champion for three 2026 Rust Project Goals
 (Target Directory Size, Cargo SBOM, Modeling Downstream Registry Divergence)
 and drove the team's decisions through FCP as its shepherd.
 Set the direction on faster builds and smaller target directories,
@@ -175,8 +176,14 @@ and a build-script working group.
 
 ### Team & Community Leadership
 
+* Became co-lead of the Cargo team with Jacob Finkelman in July,
+  selected by the team as Eric Huss stepped down after more than seven years as lead.
+  Much of this half's work, driving FCPs, sequencing rollouts, and coordinating with other teams,
+  is that role in practice —
+  [rust-lang/team#2635](https://github.com/rust-lang/team/pull/2635).
 * Grew the Cargo team.
-  Wrote the Inside Rust post welcoming Dongpo Liu and Ross Sullivan as team members,
+  Wrote the Inside Rust post welcoming Dongpo Liu and Ross Sullivan as team members
+  and announcing the new co-leads,
   and helped bring about Scott Schafer's position as the team's full-time Maintainer in Residence,
   funded capacity the team has never had before.
 * Invested in how the team and the project work:

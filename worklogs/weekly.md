@@ -599,7 +599,9 @@
 
 * Wrote a welcome blogpost for Dongpo Liu and Ross Sullivan to the Cargo team on Inside Rust blog.
   Public recognition of their work entitles them as team members
-  and is part of keeping the team healthy and growing —
+  and is part of keeping the team healthy and growing.
+  The post also thanked Eric Huss for his years as lead
+  and announced Jacob Finkelman and me as the new co-leads —
   [rust-lang/blog.rust-lang.org#1939](https://github.com/rust-lang/blog.rust-lang.org/pull/1939)
 * Completed FCP and merged RFC 3485, feature descriptions in `Cargo.toml`,
   three years after it was opened.
@@ -862,6 +864,10 @@
 
 ## 2026-08-03
 
+* Became co-lead of the Cargo team with Jacob Finkelman,
+  selected by the team as Eric Huss stepped down after more than seven years as lead.
+  Together we coordinate the team and support Cargo contributors —
+  [rust-lang/team#2635](https://github.com/rust-lang/team/pull/2635)
 * Landed the `-Ztrim-paths` remap redesign agreed at the 2026 All-Hands.
   Every source kind now maps to a distinct, reversible virtual prefix,
   and Cargo emits an "unremap" file so debuggers can map paths back to local checkouts.

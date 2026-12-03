@@ -236,7 +236,8 @@
 ## 2026-09
 
 * Grew the Cargo team.
-  Wrote the Inside Rust post welcoming Dongpo Liu and Ross Sullivan as team members,
+  Wrote the Inside Rust post welcoming Dongpo Liu and Ross Sullivan as team members
+  and announcing Jacob Finkelman and me as the new co-leads,
   and helped bring about Scott Schafer's position as the team's full-time Maintainer in Residence,
   funded capacity the team has never had before —
   [rust-lang/blog.rust-lang.org#1939](https://github.com/rust-lang/blog.rust-lang.org/pull/1939),
@@ -395,13 +396,16 @@
   [rust-lang/cargo#17267](https://github.com/rust-lang/cargo/pull/17267),
   [rust-lang/cargo#17374](https://github.com/rust-lang/cargo/pull/17374),
   [rust-lang/blog.rust-lang.org#1910](https://github.com/rust-lang/blog.rust-lang.org/pull/1910).
-* Invested in how the Cargo team works.
+* Became co-lead of the Cargo team with Jacob Finkelman,
+  selected by the team as Eric Huss stepped down after more than seven years as lead,
+  and started investing in how the team works.
   Created the FCP adopting rust-lang/rust's LLM usage policy for Cargo,
   giving contributors and reviewers clear expectations,
   founded the `wg-build-script` working group
   to tackle build script security, determinism, and performance
   as the first step in delegating parts of Cargo to subgroups and expanding the team's capacity,
   and joined the Rust moderation team as a venue moderator —
+  [rust-lang/team#2635](https://github.com/rust-lang/team/pull/2635),
   [rust-lang/cargo#17330](https://github.com/rust-lang/cargo/pull/17330),
   [rust-lang/team#2709](https://github.com/rust-lang/team/pull/2709),
   [rust-lang/cargo#14948](https://github.com/rust-lang/cargo/issues/14948),
