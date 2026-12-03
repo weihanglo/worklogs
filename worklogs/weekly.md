@@ -437,7 +437,7 @@
   a regression from the lazy source loading in the async registry refactor —
   [rust-lang/cargo#17552](https://github.com/rust-lang/cargo/pull/17552),
   [rust-lang/cargo#17458](https://github.com/rust-lang/cargo/issues/17458)
-* Drafteda and helped the Cargo section of the Rust 1.100 release notes,
+* Drafted and helped the Cargo section of the Rust 1.100 release notes,
   headlining the new lint system and dependency cooldowns —
   [rust-lang/rust#163811](https://github.com/rust-lang/rust/issues/163811)
 
@@ -489,13 +489,13 @@
   [rust-lang/cargo#17509](https://github.com/rust-lang/cargo/pull/17509)
 * Merged `build.profile` and `install.profile` for Rust 1.101,
   the transition story that lets users pin today's `debug` profile before `dev` changes its defaults.
-  This is a step towards chagning the default settings in the `dev` profile,
+  This is a step towards changing the default settings in the `dev` profile,
   so save disk spaces and speed up compilation —
   [rust-lang/cargo#17215](https://github.com/rust-lang/cargo/pull/17215),
   [rust-lang/cargo#17518](https://github.com/rust-lang/cargo/pull/17518),
   [rust-lang/cargo#15931](https://github.com/rust-lang/cargo/issues/15931)
 * Kicked off a t-cargo thread on a naive rustc parallel-frontend integration.
-  There are a couple of potential combinations that may preform better than 
+  There are a couple of potential combinations that may perform better than 
   an unconditional `--job-frontend=2`.
   Proposed an unstable `-Zjob-schedule` flag so such scheduling experiments can run on nightly —
   [#t-cargo > A naive rustc `--job-frontend` integration](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/A.20naive.20rustc.20.60--job-frontend.60.20integration/with/626893138)
@@ -585,7 +585,7 @@
   interacts with `default-members`, `--exclude`, and resolver versions,
   one of the stabilization blockers listed in July.
   This evolved into a community discussion on Zulip that we might need to 
-  reworkd on the semantic of the `"workspace"` unification option —
+  reworked on the semantic of the `"workspace"` unification option —
   [rust-lang/cargo#17466](https://github.com/rust-lang/cargo/pull/17466),
   [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774)
 * Triaged a report that `OUT_DIR` is also set when running binaries, contradicting the docs.
@@ -660,7 +660,7 @@
 
 ## 2026-08-31
 
-* Drived, completed FCP and merged the stabilization of Cargo's linting system.
+* Drove, completed FCP and merged the stabilization of Cargo's linting system.
   `[lints.cargo]` in manifests and workspaces now controls a first batch of manifest lints,
   finally giving users a way to configure which Cargo warnings fire —
   [rust-lang/cargo#17298](https://github.com/rust-lang/cargo/pull/17298),
@@ -680,7 +680,7 @@
   popular packages on crates.io.
   [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
   [rust-lang/cargo#17009](https://github.com/rust-lang/cargo/issues/17009)
-* Drived the FCP for making `cargo install` honor a package's shipped `Cargo.lock` by default.
+* Drove the FCP for making `cargo install` honor a package's shipped `Cargo.lock` by default.
   This resolves the team decision on a long-standing issue
   and closes the supply-chain gap the arrayref incident made concrete.
   Also guided the first-time contributor through PR hygiene and CI fixes along the way —
@@ -716,8 +716,8 @@
 * Gave design feedback on the first PR of the build-std stack,
   which introduces a `builtin` source kind for standard library crates
   (RFC 3874 and RFC 3875).
-  Raised an important concern on dependency identidy design across Rust versions,
-  and helped the authro rework on that.
+  Raised an important concern on dependency identity design across Rust versions,
+  and helped the author rework on that.
   [rust-lang/cargo#17396](https://github.com/rust-lang/cargo/pull/17396)
 * Looped the Cargo team into the draft `rustup ci` subcommand,
   which came out of an All Hands discussion
@@ -816,7 +816,7 @@
 
 ## 2026-08-10
 
-* Drove and falicitated FCP to stabilize the `[lints.cargo]` linting system,
+* Drove and facilitated FCP to stabilize the `[lints.cargo]` linting system,
   giving users control over Cargo's own warnings for the first time.
   In the meanwhile, raised multiple concerns before the stabilization,
   making sure the feature is in a good stable shape —
@@ -826,7 +826,7 @@
 * Started clearing the path to stabilizing `min-publish-age` (RFC 3923),
   the dependency cooldown that gives scanners time to flag malicious crates.
   Pushed back on adding `registry.min-publish-age` and `cargo update --breaking`,
-  to minimze the surface the cooldown has to account for —
+  to minimize the surface the cooldown has to account for —
   [rust-lang/cargo#17335](https://github.com/rust-lang/cargo/pull/17335),
   [rust-lang/cargo#17333](https://github.com/rust-lang/cargo/pull/17333)
 * Completed FCP and merged RFC 3924 `hints.min-opt-level`,
@@ -915,7 +915,7 @@
 
 * Started the "scream test" for the new build-dir layout by enabling it by default on nightly,
   so regressions surface before re-stabilization.
-  This also included some supported tools fixes to unblock the "scream tes" experiment —
+  This also included some supported tools fixes to unblock the "scream test" experiment —
   [rust-lang/cargo#17258](https://github.com/rust-lang/cargo/pull/17258),
   [rust-lang/rust#159857](https://github.com/rust-lang/rust/pull/159857),
   [rust-lang/rustc-perf#2509](https://github.com/rust-lang/rustc-perf/pull/2509)
@@ -946,7 +946,7 @@
   [rust-lang/cargo#17254](https://github.com/rust-lang/cargo/issues/17254)
 * Landed a batch of git source changes preparing the migration to CLI git fetching,
   and raised the question of Cargo's minimum supported Git version,
-  leadin to the PR adding support of version detection for better compatibility  —
+  leading to the PR adding support of version detection for better compatibility  —
   [rust-lang/cargo#17243](https://github.com/rust-lang/cargo/pull/17243),
   [rust-lang/cargo#17252](https://github.com/rust-lang/cargo/pull/17252),
   [rust-lang/cargo#17253](https://github.com/rust-lang/cargo/pull/17253)
@@ -1201,7 +1201,7 @@
   [rust-lang/rust#146269](https://github.com/rust-lang/rust/pull/146269),
   [rust-lang/cargo#17084](https://github.com/rust-lang/cargo/issues/17084),
   [rust-lang/cargo#17110](https://github.com/rust-lang/cargo/pull/17110)
-* Dsicussed and signed off on the cross-team FCP
+* Discussed and signed off on the cross-team FCP
   to rename crate types `dylib` to `rdylib` and `staticlib` to `cstaticlib`,
   ending the long-standing confusion between Rust-style and C-style libraries.
   Cargo will pass the names through as written,
@@ -2052,21 +2052,21 @@ to an event-based model that captures the build timings. An event-based structur
 ## 2025-11-03
 
 * Reviewed and discussed rustdoc’s mergaeble cross crate info integration in Cargo.
-  It was [RFC 3662](http://rust-lang/rfcs#3662) that would like to make build system other than Cargo can merge distributed documetation builds at the end of the build.
+  It was [RFC 3662](http://rust-lang/rfcs#3662) that would like to make build system other than Cargo can merge distributed documentation builds at the end of the build.
   While Cargo already support mergeable cross-crate info, it is still a thing Cargo can help validate the correctness and eventually benefit Bazel, Buck2 and other build system  —
   [rust-lang/cargo#16167 (comment)](https://github.com/rust-lang/cargo/pull/16167#discussion_r2471652455).
-* Completed the optionalility suppor of  `-Zconfig-include` feature, which is a path towards sharing configs between workspaces at $WORK for speed up both local and CI build time —
+* Completed the optionality support of `-Zconfig-include` feature, which is a path towards sharing configs between workspaces at $WORK for speed up both local and CI build time —
   [rust-lang/cargo#16174](https://github.com/rust-lang/cargo/pull/16174) [rust-lang/cargo#16180](https://github.com/rust-lang/cargo/pull/16180)
 * Implemented the timing info logging part for `-Zbuild-analysis` —
   [rust-lang/cargo#16179](https://github.com/rust-lang/cargo/pull/16179).
-  In the course of that, also addressed a minor performance inprovement for every build in Cargo by only compute details rebuild reason on demand —
+  In the course of that, also addressed a minor performance improvement for every build in Cargo by only compute details rebuild reason on demand —
   [rust-lang/cargo#16189](https://github.com/rust-lang/cargo/pull/16189)
 * JetBrains based IDE has become proprietary software, and RustRover one of the most popular Rust IDE has bug when using custom Rust toolchain.
   It failed users at $WORK.
   The bug report was filed, and a reproduction was provided, and a proposal fix was suggested —
   https://youtrack.jetbrains.com/issue/RUST-12538/Sync-fails-when-using-a-custom-Rust-toolchain-defined-in-rust-toolchain.toml#focus=Comments-27-12919786.0-0
 * Continue reviewing and discussing fine-grained lock mechanism.
-  It is now deeply discussed with operating system limitation, as weill as sharing build caches between different `$CARGO_HOME` which some CI and build system may have the randomized home directory —
+  It is now deeply discussed with operating system limitation, as well as sharing build caches between different `$CARGO_HOME` which some CI and build system may have the randomized home directory —
   [https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/different.20.24CARGO_HOMEs.20sharing.20build-dir/with/548309962](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/different.20.24CARGO_HOMEs.20sharing.20build-dir/with/548309962), and [rust-lang/cargo#16177 (review)](https://github.com/rust-lang/cargo/pull/16177#pullrequestreview-3404194709).
 * Start extracting Cargo configuration schemas to help the community developing more Cargo plugins without reventing the wheel that may not full-conform to Cargo’s behavior —
   [rust-lang/cargo#16195](https://github.com/rust-lang/cargo/pull/16195)
@@ -2120,7 +2120,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 * Found a wrong semantic in `cargo tree` support of `-Zpublic-dependency` which `--depth public` should actually be `--edges public` —
   [rust-lang/cargo#16081](https://github.com/rust-lang/cargo/pull/16081#pullrequestreview-3321002411), [rust-lang/cargo#6129](https://github.com/rust-lang/cargo/issues/6129#issuecomment-3373657472).
-* Dealt with a lots of regression in 1.91 beta, which include flaky tests in Windows that bloked rust-lang/rust CI, build timings data that failed to draw dependency lines, wrong console color output that confused developers, and more  —
+* Dealt with a lots of regression in 1.91 beta, which include flaky tests in Windows that blocked rust-lang/rust CI, build timings data that failed to draw dependency lines, wrong console color output that confused developers, and more  —
   [rust-lang/cargo#16041](https://github.com/rust-lang/cargo/pull/16041#discussion_r2400624208), [rust-lang/cargo#16020](https://github.com/rust-lang/cargo/pull/16020),  [rust-lang/cargo#16032](https://github.com/rust-lang/cargo/pull/16032),  [rust-lang/cargo#16050](https://github.com/rust-lang/cargo/pull/16050), [rust-lang/cargo#16052](https://github.com/rust-lang/cargo/pull/16052), [rust-lang/cargo#16050](https://github.com/rust-lang/cargo/pull/16050), [rust-lang/cargo#16057](https://github.com/rust-lang/cargo/pull/16057), [rust-lang/cargo#16055](https://github.com/rust-lang/cargo/pull/16055)
 * Guided a new contributor from $WORK to work on their first pull request regarding file lock in Cargo, which helps remove some workarounds code at $WORK —
   [rust-lang/cargo#16036](https://github.com/rust-lang/cargo/pull/16036#pullrequestreview-3290890904)
@@ -2223,7 +2223,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 * Reviewed and merged a fix that ironically Cargo built-in credential provider plugin has incorrect-sized C object —
    [rust-lang/cargo#15767 (comment)](https://github.com/rust-lang/cargo/pull/15767#discussion_r2223981293).
-* Worked and discussed with contributors and users toward a better, scalable build timing HTML reivew, without regressing some exsiting usage of fixed width window —
+* Worked and discussed with contributors and users toward a better, scalable build timing HTML reivew, without regressing some existing usage of fixed width window —
   [rust-lang/cargo#15766 (comment)](https://github.com/rust-lang/cargo/pull/15766#discussion_r2231347639).
 
 ## 2025-07-21
@@ -2262,7 +2262,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 ## 2025-06-16
 
-* Worked with a contributor for the first step towards a referenced implementaion of remote Cargo registry (i.e., a referenced implementation of crates.io) —
+* Worked with a contributor for the first step towards a referenced implementation of remote Cargo registry (i.e., a referenced implementation of crates.io) —
   [rust-lang/cargo#15559](https://github.com/rust-lang/cargo/pull/15559#discussion_r2147408330)
 
 ## 2025-06-09
@@ -2331,7 +2331,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 ## 2025-04-14
 
-* Investigated and addressed a stable version regression regarding `cargo package` wrongly ingoring Git submodules during packaging —
+* Investigated and addressed a stable version regression regarding `cargo package` wrongly ignoring Git submodules during packaging —
   [rust-lang/cargo#15384 (comment)](https://github.com/rust-lang/cargo/issues/15384#issuecomment-2776428862), [rust-lang/cargo#15416](https://github.com/rust-lang/cargo/pull/15416)
 * Guide one contributor to migrate a subcrate for `cargo fix` from manual test to snapshot tests.
   This help verify rustc output, towards a better correctness and completeness —
@@ -2375,7 +2375,7 @@ to an event-based model that captures the build timings. An event-based structur
   [rust-lang/cargo#15287 (review)](https://github.com/rust-lang/cargo/pull/15287#pullrequestreview-2669606884).
 * Made Cargo able to show extra description from packager.
   This was my feature request to rust-lang/rust with the bootstrap team.
-  Particularly helpful internally $WORK to collect toolchain information when debuggin with customers —
+  Particularly helpful internally $WORK to collect toolchain information when debugging with customers —
   [rust-lang/cargo#15269](https://github.com/rust-lang/cargo/pull/15269).
 
 ## 2025-03-03
@@ -2410,7 +2410,7 @@ to an event-based model that captures the build timings. An event-based structur
   This is both community and $WORK wanted for a better software provenance tracking.
   The PR has bee stale for a few months until this reviving —
   [rust-lang/cargo#15193 (comment)](https://github.com/rust-lang/cargo/pull/15193#discussion_r1958301455)
-* Discussed with contributors about potential runtime optimization of Cargo itself, mostly regaring some build time flags and configuration changes, such as allocators, and LTO —
+* Discussed with contributors about potential runtime optimization of Cargo itself, mostly regarding some build time flags and configuration changes, such as allocators, and LTO —
   [rust-lang/cargo#15171](https://github.com/rust-lang/cargo/issues/15171) and [ust-lang/cargo#14691 (comment)](https://github.com/rust-lang/cargo/pull/14691#issuecomment-2651607697).
 
 ## 2025-02-10
@@ -2429,7 +2429,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 ## 2025-01-27
 
-* Fixed a rustc bootstrap spurious error that randomly failed optmized compiler bootstrap build at $WORK.
+* Fixed a rustc bootstrap spurious error that randomly failed optimized compiler bootstrap build at $WORK.
   Since the build at $WORK took 3 hours, this fix significantly helped people to avoid unnecessary wait —
   [rust-lang/rust#136034](https://github.com/rust-lang/rust/pull/136034).
 * Help reviewed the `-Zbuild-dir` unstable feature, which separates intermediate artifacts from final artifacts, giving users a change to cache intermediate artifacts without polluting final production artifacts —
@@ -2688,7 +2688,7 @@ to an event-based model that captures the build timings. An event-based structur
 ## 2024-01-15
 
 * Found and fixed various bugs around newly accepted Package ID specification syntax in `--package` flag.
-  Those bugs could have broken the compatbility of stable Cargo releases.
+  Those bugs could have broken the compatibility of stable Cargo releases.
   * Fixed package ID specification handling to accept `?` character in `--package` flag for Git sources.
     This aligned CLI behavior with the extended Package ID Spec format stabilized earlier,
     preventing flag parsing errors when specifying Git dependencies with query parameters —
@@ -2726,7 +2726,7 @@ to an event-based model that captures the build timings. An event-based structur
   which enables updating to pre-release versions when explicitly requested with `--precise`.
   The pre-release semnatic has been broken for a long while.
   The community has been waiting for a better SemVer-compatible pre-release semantic
-  so that crate authors can release alpha/beta libraries withou fears —
+  so that crate authors can release alpha/beta libraries without fears —
   [rust-lang/rfcs#3493](https://github.com/rust-lang/rfcs/pull/3493)
 * Enhanced CLI user experience by adding colors to `-Zhelp` console output,
   making unstable feature documentation more readable and easier to navigate —
@@ -2759,7 +2759,7 @@ to an event-based model that captures the build timings. An event-based structur
 ## 2023-12-11
 
 * Filed a fix for `-Ztrim-paths` to explicitly  remap the current directory by using `.`.
-  This a limitation of LLVM thats when passing an empty compilation directory to create the root debuginfo node, it would not create correct symbols for the root node —
+  This a limitation of LLVM that when passing an empty compilation directory to create the root debuginfo node, it would not create correct symbols for the root node —
   [rust-lang/cargo#13114](https://github.com/rust-lang/cargo/pull/13114).
 * Worked with the author of `gitoxide` to fix the flaky git authentication tests and some incompatibility on NetBSD —
   [rust-lang/cargo#13129](https://github.com/rust-lang/cargo/pull/13129), [rust-lang/cargo#13130](https://github.com/rust-lang/cargo/pull/13130#issuecomment-1845956283), [Byron/gitoxide#1170](https://github.com/Byron/gitoxide/pull/1170).
@@ -2769,7 +2769,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 ## 2023-12-04
 
-* Reordered how `--remap-path-prefix` flags are passed in rustc, so that during boostrapping rustc the version number can display meaningful info instead of version `0.0.0` —
+* Reordered how `--remap-path-prefix` flags are passed in rustc, so that during bootstrapping rustc the version number can display meaningful info instead of version `0.0.0` —
   [rust-lang/cargo#13065](https://github.com/rust-lang/cargo/pull/13065).
 * Added more test exercisting with real world debugger to make `-Ztrim-paths` feature more robust —
   [rust-lang/cargo#13091](https://github.com/rust-lang/cargo/pull/13091).
@@ -2777,7 +2777,7 @@ to an event-based model that captures the build timings. An event-based structur
   [rust-lang/cargo#13053](https://github.com/rust-lang/cargo/pull/13053#pullrequestreview-1757890942).
   This fix introduced a bug being fixed by [rust-lang/cargo#13099](https://github.com/rust-lang/cargo/pull/13099).
 * Created a pull request for fixing debug symbols are not remapped when `-Zremap-path-scope=object` is specified.
-  This is a special case that some debug symbols, even when debuginfo is splitted into a separate file, absolute paths are still embedded in the final binaries —
+  This is a special case that some debug symbols, even when debuginfo is split into a separate file, absolute paths are still embedded in the final binaries —
   [rust-lang/rust#118518](https://github.com/rust-lang/rust/pull/118518).
 
 ## 2023-11-27
@@ -2937,7 +2937,7 @@ to an event-based model that captures the build timings. An event-based structur
 * Filed my first MCP (Major Change Propsal) to the rustc compiler.
   The proposal is about making unknown lints passed via command line respect lint level, which helps Cargo's `[lints]` table feature more ergonomic and toward stabilization —
   [rust-lang/compiler-team#667](https://github.com/rust-lang/compiler-team/issues/667) and [rust-lang/rust#115152](https://github.com/rust-lang/rust/pull/115152).
-* Mentored one contributor to adding the support for `cfg` specifed linker, i.e.
+* Mentored one contributor to adding the support for `cfg` specified linker, i.e.
   `target.'cfg(..)'.linker` —
   [rust-lang/cargo#12535](https://github.com/rust-lang/cargo/pull/12535)
 
@@ -2945,7 +2945,7 @@ to an event-based model that captures the build timings. An event-based structur
 
 * Found a relatively severe unspecified behavior —
   When merging configuration from files, environment variables, and `--config` cli, the merge order is not specified and not aligned to how configuration files are merged.
-  We spun off [an issue](https://github.com/rust-lang/cargo/issues/12506) to track the behavior and started an FCP for settleing a specfic behavior in [rust-lang/cargo#12515](https://github.com/rust-lang/cargo/pull/12515).
+  We spun off [an issue](https://github.com/rust-lang/cargo/issues/12506) to track the behavior and started an FCP for settling a specific behavior in [rust-lang/cargo#12515](https://github.com/rust-lang/cargo/pull/12515).
   This may affect the complicated layered configuration setup at $WORK.
 * Fixed several Cargo testsuite issues to unblock people from either developing Rust compiler or Cargo itself —
   [rust-lang/cargo#12491](https://github.com/rust-lang/cargo/pull/12491) and [rust-lang/cargo#12500](https://github.com/rust-lang/cargo/pull/12500).
