@@ -1,5 +1,159 @@
 # Yearly summaries
 
+## 2026 H1
+
+* 160 days logged
+* 204 PRs authored
+* 255 PRs reviewed
+* 148 issues triaged
+* 10 FCPs, 4 RFCs reviewed
+* Contributed to 15 repositories
+
+H1 closed out the Cargo Build Analysis Rust Project Goal as owner
+and shepherded the new build directory layout from review through FCP to nightly as goal champion.
+Supply chain security became the second focus:
+coordinated two Cargo CVEs and a point release with the security response group and the release team,
+and took RFC 3923 `min-publish-age`, the dependency cooldown, from draft to a working implementation.
+Started the long game of removing native dependencies from Cargo,
+with async registry networking and SHA256 git support across libgit2, git2-rs, and Cargo.
+Kept releases clean through a point release, beta regressions, and tier-2 platform breakage,
+upstreamed the `diffy` patch parsing that Cargo patch workflows at $WORK will need,
+and mentored several first-time contributors.
+
+### Rust Project Goals
+
+* Concluded [Cargo Build Analysis](https://rust-lang.github.io/rust-project-goals/2025h2/cargo-build-analysis.html)
+  as goal owner and implementer.
+  Landed the final piece, `cargo report rebuilds`,
+  which explains why crates were rebuilt from past build sessions.
+  The follow-up issues paved a clear path toward stabilization and attracted new contributors.
+* Shepherded [Cargo Build Directory Layout](https://rust-lang.github.io/rust-project-goals/2025h2/cargo-build-dir-layout.html) v2
+  as goal champion from review to a completed FCP,
+  then held it to its gate:
+  blocked the merge with a formal concern until rustc's own bootstrap had switched over,
+  and approved that switch once miri, compiletest, rustfmt, and cranelift had signed off.
+  Also landed the split of the build-dir lock from the artifact-dir lock,
+  so fine-grained locking works in the default layout
+  and concurrent agent worktrees stop serializing on one lock.
+* Reviewed both build-std RFCs on behalf of the Cargo team,
+  insisting that a locally built `libstd.rlib` stays an intermediate artifact
+  and signing off on explicit builtin dependencies in `Cargo.toml`.
+  build-std is wanted by embedded users and by many teams at $WORK for binary size.
+
+### Supply Chain & Security
+
+* Shipped Cargo's security fixes to every channel with the security response group and the release team.
+  Merged, in the private advisory fork, the fix for Cargo being coerced into sharing credentials between registries,
+  coordinated its public landing as CVE-2026-5222
+  together with CVE-2026-5223, symlinks in `.crate` tarballs overriding other crates' sources,
+  so stable, beta, and master shipped the same day,
+  and ran the Cargo side of the Rust 1.96.1 point release carrying three `libssh2` CVE fixes.
+* Drove [RFC 3923](https://github.com/rust-lang/rfcs/pull/3923) `min-publish-age` from draft to implementation.
+  Reviewed the RFC, revised its text so the team could propose FCP,
+  started the implementation the day after it merged, and completed the unstable feature in June.
+  Users get a knob to wait out freshly published versions,
+  the mitigation for supply chain attacks that rely on immediate adoption;
+  it went stable in H2.
+* Settled with the security response team that `.cargo-checksum.json` is not a security mechanism,
+  documenting it so a stream of LLM-driven reports can be closed by pointing at it,
+  and merged deny-by-default manifest lints mirroring rustc's Trojan Source protections.
+
+### Stabilization & Team Decisions
+
+* Drove `build.warnings` to stable through its FCP.
+  Users can deny or hide lint warnings from config or CI
+  without the cache invalidation that `RUSTFLAGS=-Dwarnings` causes,
+  a step toward sharing build caches while fixing warnings.
+* Pushed Cargo's linting system toward stabilization.
+  Reviewed six new manifest lints,
+  then organized the team-wide stabilization review as a per-lint sign-off sheet borrowed from Clippy's checklist,
+  so each lint gets an explicit decision instead of one blanket approval;
+  the system went stable in H2.
+* Created or completed FCPs for long-requested papercuts,
+  including `cargo help` for nested subcommands,
+  `-m` as a shorthand for `--manifest-path`,
+  `default-features = false` on inherited workspace dependencies,
+  dropping the hard `curl` dependency from the `crates-io` crate,
+  and per-target `rustdocflags`, a sharp edge cargo-semver-checks users kept hitting.
+
+### Git Stack & Native Dependencies
+
+* Started SHA256 Git repository support across the full stack,
+  as the Git project moves object hashing off SHA1.
+  Fixed libgit2 upstream, including a bug producing wrong digests under concurrent hashing,
+  shipped the bindings in git2 0.21.0 after four months of iteration,
+  and wired Cargo behind `-Zgit=sha256`.
+  The remaining blocker, that the integration would force Cargo to always vendor libgit2,
+  is queued for Rust All Hands.
+* Reviewed and landed the async refactor of Cargo's registry networking,
+  carried it through its first month on nightly,
+  and shepherded its one regression to a same-week revert.
+  Sparse registry requests now start earlier,
+  and the refactor opens a path to other HTTP backends
+  and, eventually, to a Cargo without native dependencies.
+* Hardened git dependency handling for hosts other than GitHub:
+  a 1.94 regression for `.gitmodules` using SCP-like URLs,
+  fetching non-standard refs such as Gerrit's,
+  and an `includeIf` config failure traced to libgit2.
+
+### Release Stewardship & Regression Triage
+
+* Coordinated the Cargo side of the Rust 1.94.1 point release and kept the 1.95 beta clean.
+  Tracked the FreeBSD TLS failure to an upstream curl change
+  that had pinned Cargo to an old curl-sys since December,
+  fixed the Windows link break the bump exposed, and backported two fixes.
+  FreeBSD users got working TLS back without waiting for 1.95.
+* Kept alternate registries working through the 1.96 networking changes:
+  fixed the regression that locked Windows users out of registries such as AWS CodeArtifact,
+  and triaged JFrog Artifactory publish failures down to a server-side bug.
+* Kept tier-2 platforms whole,
+  including a Cargo-side locking fallback for Solaris before std dropped its emulation,
+  and unblocking Redox OS by landing the patch the Redox project had carried for years.
+* Pinned down the rustc query-depth overflow that 1.94 triggers on deeply nested async fns,
+  which broke builds at $WORK across many packages using `aws-sdk-*` and other async crates.
+  The consolidated measurements and reproducer now anchor the tracking issue for a proper fix.
+
+### Reproducible Builds & Build Configuration
+
+* Extended `-Ztrim-paths` to build scripts by exposing Cargo's remap pairs to them,
+  so C/C++ objects stop embedding absolute paths,
+  closing a reproducible-builds gap identified at this year's All Hands.
+* Fixed `-Zhost-config` regressions in both directions,
+  host settings leaking into target units and target settings into host artifacts,
+  the latter having broken `cargo miri test`.
+  $WORK wants host config for fine-grained build script control to improve security and determinism.
+* Fixed config `include` resolving relative paths against the wrong directory,
+  and proposed a plain `config-discovery = false` key
+  in the Pre-RFC on bounding upward config discovery that tool wrappers like Pixi want.
+  Layered shared config through `include` is a setup $WORK relies on.
+
+### Ecosystem & $WORK-driven Work
+
+* Upstreamed multi-file patch parsing into the `diffy` crate.
+  Built `git diff` and `git format-patch` parsing in a fork,
+  validated it by replaying patches across the entire history of rust-lang/rust and rust-lang/cargo,
+  then, after the maintainer agreed to take it rather than see a competing crate,
+  split 43 layered pull requests into reviewable pieces with fuzzing that caught two panics.
+  The maintainer published diffy 0.5.0,
+  the parsing foundation for Cargo patch workflows that internal customers at $WORK want.
+* Contributed WebDAV support for servers without PROPFIND, such as bazel-remote, to Apache OpenDAL,
+  a long-requested capability in the Bazel community
+  and part of the remote caching experiments at $WORK.
+* Unblocked downstream tools:
+  rustdoc JSON for a whole workspace from `cargo doc` for C header generators,
+  the `cargo publish --workspace` false-deadlock fix into the 1.97 beta so projects like uv are not stuck for a cycle,
+  and the stabilization report for `rustdoc --emit`,
+  which Cargo's precise doc rebuild tracking and docs.rs both depend on.
+
+### Community Leadership
+
+* Mentored first-time and new contributors through their fixes,
+  including the `.gitmodules` regression, the `-m` shell-completion follow-up,
+  `-Zpublic-dependency` leaving stale artifacts, and the build analysis follow-ups.
+* Collaborated with a contributor on a run of build script metadata regressions,
+  from debugging and triage to landing fixes,
+  so `CARGO_DEP_*` variables work for `-Zbuild-std` users and patched renamed crates.
+
 ## 2025 H2
 
 * 163 days logged
