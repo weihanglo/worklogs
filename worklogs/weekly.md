@@ -1,5 +1,91 @@
 # Weekly summaries
 
+## 2026-12-07
+
+* Proposed that `cargo update` keep a locked version that is no longer a candidate
+  unless a newer one can be picked, instead of downgrading or failing to resolve.
+  It covers both versions too new under `min-publish-age` and yanked ones,
+  after one crate's yank froze every update for a cooldown user.
+  Contributed a matching `--precise` hint to cargo-deny so its users stop relying on the downgrade —
+  [rust-lang/cargo#17858](https://github.com/rust-lang/cargo/issues/17858),
+  [rust-lang/cargo#17850](https://github.com/rust-lang/cargo/pull/17850),
+  [rust-lang/cargo#17837](https://github.com/rust-lang/cargo/pull/17837),
+  [EmbarkStudios/cargo-deny#944](https://github.com/EmbarkStudios/cargo-deny/pull/944)
+* Started closing Cargo's post-quantum TLS gaps on Windows and macOS.
+  Opened the removal of the Windows TLS 1.2 cap, Cargo's half of the manual setup Windows needs,
+  and scoped what moving macOS to a bundled curl would take —
+  [rust-lang/cargo#17868](https://github.com/rust-lang/cargo/pull/17868),
+  [rust-lang/cargo#17857](https://github.com/rust-lang/cargo/issues/17857),
+  [rust-lang/cargo#17864](https://github.com/rust-lang/cargo/issues/17864)
+* Landed the first implementation step of the registry-withholding RFC,
+  starting Cargo's support for skipping versions that crates.io quarantines during a security investigation,
+  part of the crates.io Supply Chain Hardening goal that $WORK funds —
+  [rust-lang/cargo#17869](https://github.com/rust-lang/cargo/pull/17869),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821),
+  [rust-lang/goals#816](https://github.com/rust-lang/goals/issues/816)
+* Proposed FCP to make `-Cembed-metadata=no` Cargo's default for rlibs, targeting 1.103.
+  Rlibs stop duplicating the metadata already in their `.rmeta` files,
+  shrinking target directories by 5 to 35 percent on real projects,
+  a step for the target directory size goal —
+  [rust-lang/cargo#17533](https://github.com/rust-lang/cargo/pull/17533),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830)
+* Worked out with the goal owner where volunteers can start on the target directory size goal
+  while it waits on funding:
+  measuring disk usage where rustc-perf has gaps,
+  and mapping which debuggers handle compressed or split debuginfo,
+  since those size wins hinge on a compatibility matrix that doesn't exist yet —
+  [#goals > Target directory size reduction (goals#830)](https://rust-lang.zulipchat.com/#narrow/channel/435869-goals/topic/Target.20directory.20size.20reduction.20.28goals.23830.29/near/645097967)
+* Proposed a narrower design for the builtin source of the [build-std](https://rust-lang.github.io/rust-project-goals/2026/build-std.html) goal,
+  keeping standard library packages in memory rather than reshaping how every package records its manifest.
+  build-std is wanted by embedded users and by many teams at $WORK —
+  [rust-lang/cargo#17567](https://github.com/rust-lang/cargo/pull/17567),
+  [rust-lang/cargo#16960](https://github.com/rust-lang/cargo/issues/16960)
+* Published the git2-rs 0.22.0 release candidates on libgit2 2.0.0-rc.1,
+  putting SHA-256 repository support in users' hands for feedback,
+  after a last round of release fixes,
+  including a contributor's change that returns errors instead of panicking —
+  [rust-lang/git2-rs#1258](https://github.com/rust-lang/git2-rs/issues/1258),
+  [rust-lang/git2-rs#1376](https://github.com/rust-lang/git2-rs/pull/1376),
+  [rust-lang/git2-rs#1374](https://github.com/rust-lang/git2-rs/pull/1374),
+  [rust-lang/git2-rs#1368](https://github.com/rust-lang/git2-rs/pull/1368),
+  [rust-lang/git2-rs#1375](https://github.com/rust-lang/git2-rs/pull/1375),
+  [rust-lang/git2-rs#1373](https://github.com/rust-lang/git2-rs/pull/1373)
+* Moved Cargo's pending SHA-256 repository support onto the git2-rs release candidate,
+  ending its wait on a libgit2 release —
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942),
+  [#t-cargo > Avoiding nested git repository no longer working in one case](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Avoiding.20nested.20git.20repository.20no.20longer.20working.20in.20one.20case/with/645789622)
+* Landed a contributor's step in the libgit2 removal plan:
+  Cargo's git code now identifies objects with gitoxide's hash type,
+  steered toward one that holds SHA-1 and SHA-256 alike —
+  [rust-lang/cargo#17848](https://github.com/rust-lang/cargo/pull/17848),
+  [rust-lang/cargo#17824](https://github.com/rust-lang/cargo/issues/17824)
+* Traced Cargo's copy-instead-of-hardlink workaround on macOS to a kernel bug fixed in macOS 15,
+  clearing the way to hardlink build outputs again.
+  Unchanged binaries should then stop triggering Gatekeeper's first-launch scan,
+  which costs about 130 ms on every `cargo run` even for a trivial binary —
+  [rust-lang/cargo#17847](https://github.com/rust-lang/cargo/pull/17847),
+  [rust-lang/cargo#17467](https://github.com/rust-lang/cargo/issues/17467)
+* Landed jemalloc as Cargo's allocator behind an opt-in feature,
+  about 5 percent faster on no-op builds.
+  Steered it to a feature the Rust toolchain build can turn on,
+  so libcargo users and distro packagers are not forced onto it —
+  [rust-lang/cargo#17851](https://github.com/rust-lang/cargo/pull/17851),
+  [rust-lang/rust#167149](https://github.com/rust-lang/rust/pull/167149)
+* Rewrote Cargo's entries in the 1.101 release notes draft to lead with what users will notice,
+  such as the `trim-paths` stabilization and the `git` CLI becoming the default fetcher —
+  [rust-lang/rust#167162](https://github.com/rust-lang/rust/issues/167162)
+* Helped track down a checkout-path leak in rustc's own non-dist builds under `trim-paths`,
+  fixed by aligning bootstrap's fallback with Cargo's —
+  [rust-lang/rust#166923](https://github.com/rust-lang/rust/pull/166923)
+* Signed off on two team FCPs:
+  a `--debug` shorthand for `--profile debug`,
+  one more signal teaching the `dev`/`debug` profile split,
+  and `alias` entries overriding rather than merging across config layers,
+  as intended from the start —
+  [rust-lang/cargo#17830](https://github.com/rust-lang/cargo/pull/17830),
+  [rust-lang/cargo#17844](https://github.com/rust-lang/cargo/pull/17844)
+
 ## 2026-11-30
 
 * Pulled the `dev` profile debuginfo change back to nightly-only after the team weighed the pushback,
