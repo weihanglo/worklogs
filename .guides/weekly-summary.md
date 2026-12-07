@@ -36,13 +36,16 @@ For each PR, use `gh pr view <PR-URL>` (add `--comments` or `--diff` if needed):
 - Project Goal reviews and proposals
 - Team-lead work: welcome posts, working groups and subteams, moderation, ownership changes
   (lead with team health or capacity, not the mechanism)
+- Anything touching build-std or a `$WORK`-funded Project Goal, however small
 
 **Skip** (daily.md already records them):
 
 - Cargo submodule updates in rust-lang/rust
-- Version bumps, changelog updates (unless security critical)
+- Version bumps, changelog updates (unless security critical);
+  in a repo with its own theme that week, such as a release, they go in that bullet's links instead
 - Refactoring, test infrastructure, cleanups, typo fixes
 - Reviews where you only pressed the button
+  (check the inline review comments first: a "Thanks! merge" review can close a design discussion)
 - Work already documented elsewhere in the week (compile them)
 
 **If uncertain:** Mark TODO and ask user.
@@ -69,6 +72,7 @@ Entry shape, roughly 3-6 prose lines:
   An "and" joining unrelated items means split or drop (C-ATOMIC applies to entries)
 - Links carry detail: supporting PRs (tests, prep work) stay in the link list without prose
 - Sub-bullets only when the entry is genuinely a plan with parts
+- Small FCP sign-offs in the same week share one bullet ("Signed off on two team FCPs: ...")
 - Multi-week: "Started" (full detail), "Continued" (less detail), "Completed" (impact).
   A "Started" entry whose resolution gets its own later bullet stays short
 
