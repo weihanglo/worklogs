@@ -1,5 +1,16 @@
 # Daily worklogs
 
+## 2026-12-03
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/17824#issuecomment-7379439529
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/17847#pullrequestreview-6173730683
+* PR submissions
+  * Created https://github.com/rust-lang/cargo/pull/17850
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Avoiding.20nested.20git.20repository.20no.20longer.20working.20in.20one.20case/with/645789622
+
 ## 2026-12-02
 
 * Issue triages
