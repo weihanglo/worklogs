@@ -1,5 +1,18 @@
 # Daily worklogs
 
+## 2026-12-05
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/14942#issuecomment-7439062442
+  * Commented https://github.com/rust-lang/git2-rs/issues/1258#issuecomment-7438967109
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/17851#pullrequestreview-6202966727
+  * Merged https://github.com/rust-lang/cargo/pull/17848#pullrequestreview-6203818086
+* PR submissions
+  * Merged https://github.com/rust-lang/git2-rs/pull/1376
+  * Updated https://github.com/rust-lang/cargo/pull/16939
+  * Commented https://github.com/EmbarkStudios/cargo-deny/pull/944
+
 ## 2026-12-04
 
 * Issue triages
