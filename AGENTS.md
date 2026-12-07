@@ -20,6 +20,7 @@
 * Lead with outcomes: "Unblocked stabilization" not "Advanced system"
 * Use outcome-focused verbs: Stabilized, Enabled, Fixed, Unblocked
 * Avoid process verbs as opening: Reviewed, Approved, Discussed, Worked on
+  (the weekly guide lists exceptions)
 * One purpose per bullet; split or drop items stitched together with "and"
 * Explain WHO benefits, WHAT it enables, WHY it matters
 * Connect to bigger initiatives: Rust Project Goals, RFCs, ecosystem needs

@@ -14,11 +14,13 @@ Rules for generating weekly summaries in `weekly.md` from daily PR logs in `dail
 
 - Extract all PR/issue links from daily.md for the 7-day coverage period
 - Include both submissions AND comments/reviews on others' PRs
-- Skip `rust-lang/rust` PRs titled "Update cargo" (just submodule bumps)
+- Go by daily.md dates (local time), not GitHub's UTC timestamps
 
 ### 2. Classify
 
-For each PR, use `gh pr view <PR-URL>` (add `--comments` or `--diff` if needed):
+For each PR, start with `gh pr view <URL>` for title and description;
+add `--comments` for the discussion, `gh pr diff` for the code,
+and follow "Fixes #XXXX" to the original user problem.
 
 - Determine: WHAT changed, WHY it matters, WHO benefits
 - Classify: **Include** (full write-up), **TODO** (prefixed), or **Skip**
@@ -36,11 +38,13 @@ For each PR, use `gh pr view <PR-URL>` (add `--comments` or `--diff` if needed):
 - Project Goal reviews and proposals
 - Team-lead work: welcome posts, working groups and subteams, moderation, ownership changes
   (lead with team health or capacity, not the mechanism)
-- Anything touching build-std or a `$WORK`-funded Project Goal, however small
+- Anything touching build-std or a `$WORK`-funded Project Goal
+  (e.g. crates.io Supply Chain Hardening), however small
 
 **Skip** (daily.md already records them):
 
-- Cargo submodule updates in rust-lang/rust
+- User says it's not important
+- `rust-lang/rust` PRs titled "Update cargo" (just submodule bumps)
 - Version bumps, changelog updates (unless security critical);
   in a repo with its own theme that week, such as a release, they go in that bullet's links instead
 - Refactoring, test infrastructure, cleanups, typo fixes
@@ -48,7 +52,7 @@ For each PR, use `gh pr view <PR-URL>` (add `--comments` or `--diff` if needed):
   (check the inline review comments first: a "Thanks! merge" review can close a design discussion)
 - Work already documented elsewhere in the week (compile them)
 
-**If uncertain:** Mark TODO and ask user.
+**If uncertain:** Mark TODO and ask the user; a TODO beats a weak rationale.
 
 ### 3. Group
 
@@ -56,11 +60,10 @@ Group PRs by theme (NOT chronologically):
 - Feature area: git, config, build, package ops
 - User impact: DX, performance, debugger support
 - Initiative: RFC impl, stabilization, ecosystem support
-- Multi-week work: "Started", "Continued", "Completed"
 
 ### 4. Write
 
-Entry shape, roughly 3-6 prose lines:
+Entry shape, 2-4 prose lines:
 
 1. Outcome verb + what shipped or was decided (1-2 lines)
 2. WHO benefits or WHAT it unblocks (1-2 lines)
@@ -73,8 +76,12 @@ Entry shape, roughly 3-6 prose lines:
 - Links carry detail: supporting PRs (tests, prep work) stay in the link list without prose
 - Sub-bullets only when the entry is genuinely a plan with parts
 - Small FCP sign-offs in the same week share one bullet ("Signed off on two team FCPs: ...")
+- RFC reviews and design discussions: say what position you took and who the design serves;
+  "Reviewed" is fine as the opener for an RFC review
 - Multi-week: "Started" (full detail), "Continued" (less detail), "Completed" (impact).
   A "Started" entry whose resolution gets its own later bullet stays short
+- When `$WORK` motivates the work, say so generically ("At $WORK we are experimenting with...");
+  build-std is a standing `$WORK` need, and `AGENTS.md` has the confidentiality rules
 
 **Cut:**
 
@@ -86,80 +93,69 @@ Entry shape, roughly 3-6 prose lines:
 
 Test: a clause naming a tool, flag, or test is detail; a clause naming what comes next stays.
 
-## Classification Decision Tree
+## Attribution & Role Verbs
 
-```
-Is it cargo submodule update in rust-lang/rust?
-└─ YES → Skip
+Match the verb to the actual role, and check the PR author to tell your own work from mentoring.
+Don't overclaim:
 
-Can you infer clear user impact?
-├─ YES → Include (full write-up)
-└─ NO ↓
-
-Is it refactoring/test/version-bump/cleanup/button-press review?
-├─ YES → Skip
-└─ NO → Mark TODO, ask user
-```
-
-## Maintainer Work
-
-As a Cargo maintainer, RFC/FCP reviews and design discussions demonstrate leadership:
-
-**RFC Reviews:**
-- Show architectural direction and ecosystem impact
-- Include WHO benefits and WHY the design matters
-- Example: "Reviewed RFC for templating `CARGO_TARGET_DIR` to consolidate target directories across workspace members. This addresses critical disk space concerns in monorepos..."
-
-**FCP (Final Comment Period):**
-- Initiating FCP = proposing stabilization/merge
-- Tracking FCP = monitoring community feedback
-- Completing FCP = shepherding to merge
-- Always explain WHY the feature matters to users
-
-**Design Discussions:**
-- internals.rust-lang.org threads
-- Zulip conversations
-- Show problem being explored and potential impact
-
-**PR Reviews:**
-- Not just "Merged X" - explain what X enables
-- For significant features, explain the value
-- Group related reviews by theme
+- "Shepherded" = guided someone else's report through fix + backport (not "Caught" or "Fixed")
+- "Kicked off" = started a design conversation still under discussion (not "Implemented")
+- "Coordinated" = drove cross-repo fixes (e.g., gitoxide → Cargo)
+- "Contributed" = submitted upstream to a project you don't maintain
+- "Landed" or "Merged" = you own the decision as the merging maintainer
+- FCPs: "Proposed FCP" when you start one, "Completed FCP" when you shepherd it to merge,
+  "Signed off on" for someone else's FCP and for policy calls
+- "Approved" and "Reviewed and approved" are process verbs like "Reviewed";
+  if the review was only a button press, the item belongs in daily.md
 
 ## Examples
 
-### ✅ Full Write-Up: Clear External Impact
+### ✅ External Impact
 
 ```markdown
-* Fixed `cargo update --precise` to accept arbitrary Git revisions including short SHAs, tags, and branch names for Git dependencies.
-  Previously, libgit2's zero-padding of short SHAs caused lookup failures, preventing users from pinning dependencies to specific commits by tag or short hash.
-  This unblocked Eclipse Foundation's Zenoh project where plugins need exact commit matching with the hosting binary to avoid ABI incompatibility —
-  [rust-lang/cargo#13250](https://github.com/rust-lang/cargo/pull/13250)
-  [rust-lang/cargo#13188](https://github.com/rust-lang/cargo/issues/13188)
+* Shepherded the `cargo publish --workspace` false-deadlock fix into beta 1.97,
+  so projects like uv are not stuck on it for a full release cycle —
+  [rust-lang/cargo#17094](https://github.com/rust-lang/cargo/pull/17094),
+  [rust-lang/cargo#17071](https://github.com/rust-lang/cargo/pull/17071)
 ```
 
-Why good: Outcome-focused verb ("Fixed"), explains broken behavior, shows user impact, names external beneficiary, includes issue link.
+Why good: role verb matches someone else's fix, names the external beneficiary, two lines.
 
 ### ✅ Maintainer Leadership: FCP
 
 ```markdown
-* Completed FCP and stabilized automatic garbage collection for Cargo's global cache directory.
-  Cargo will now automatically clean up old, unused cache files once per day by default.
-  This reduces disk usage for all Cargo users without requiring manual intervention —
-  [rust-lang/cargo#14287](https://github.com/rust-lang/cargo/pull/14287)
+* Completed the cross-team FCP and merged the registry-withholding RFC,
+  giving crates.io a reversible quarantine for crates under security investigation instead of deletion,
+  with tracking issues opened in Cargo, crates.io, and docs.rs —
+  [rust-lang/rfcs#4016](https://github.com/rust-lang/rfcs/pull/4016),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821)
 ```
 
-Why good: Shows decision-making authority, explains user benefit.
+Why good: shows decision-making authority, says what users get, ends on what comes next.
 
 ### ✅ Maintainer Leadership: RFC Review
 
 ```markdown
-* Reviewed RFC for templating `CARGO_TARGET_DIR` to consolidate target directories across workspace members.
-  This addresses critical disk space concerns in monorepos by enabling shared build artifact directories —
-  [rust-lang/rfcs#3371](https://github.com/rust-lang/rfcs/pull/3371)
+* Reviewed the RFC for a minimum publish age ("cooldown") on dependency versions,
+  a supply-chain mitigation most other package ecosystems already offer,
+  arguing for keeping every knob expressible in Cargo config rather than one-off CLI flags —
+  [rust-lang/rfcs#3923](https://github.com/rust-lang/rfcs/pull/3923),
+  [rust-lang/cargo#15973](https://github.com/rust-lang/cargo/issues/15973)
 ```
 
-Why good: Outcome verb ("Reviewed"), explains ecosystem impact, connects to real user problems.
+Why good: says why the RFC matters and which position the review took, not just that it was reviewed.
+
+### ✅ Review That Shaped the Outcome
+
+```markdown
+* Landed the removal of the legacy build-dir layout,
+  deleting 4,000 lines of dual-layout code and tests now that v2 has been stable since 1.100 without reports.
+  Review caught tests that had only ever been mirrored to the legacy suite, so they were ported first —
+  [rust-lang/cargo#17827](https://github.com/rust-lang/cargo/pull/17827),
+  [rust-lang/cargo#17182](https://github.com/rust-lang/cargo/issues/17182)
+```
+
+Why good: the one review detail kept is the one that changed the outcome.
 
 ### ❌ Too Detailed → ✅ Trimmed
 
@@ -197,37 +193,6 @@ After:
 Why: the before stitches five unrelated items with "and" and narrates mechanism.
 The after states the outcome, who it serves, and what comes next; the links carry the rest.
 
-## Quick Reference
-
-**Finding context:**
-
-1. Start: `gh pr view <URL>` → title + description
-2. If unclear: `gh pr view <URL> --comments` → discussion
-3. Still unclear: `gh pr diff <URL>` → code changes
-4. Check "Fixes #XXXX" → original user problem
-5. Check PR author → distinguish own work vs mentoring
-
-**User feedback patterns:**
-
-- User says "X is important" → Full write-up
-- User says "Y not important" → TODO or omit
-- Better to mark TODO than write weak rationale
-
-## Attribution & Role Verbs
-
-Match verb to actual role. Don't overclaim:
-
-- "Shepherded" = guided a reported issue through fix + backport
-- "Kicked off" = started a design conversation (NOT "Implemented")
-- "Coordinated" = drove cross-repo fixes (e.g., gitoxide → Cargo)
-- "Contributed" = submitted upstream to a project you don't maintain
-- If someone else found the bug: "Shepherded", not "Caught" or "Fixed"
-- If still in discussion: "Kicked off", not "Implemented"
-- "Approved" and "Reviewed and approved" are process verbs like "Reviewed":
-  use "Landed" or "Merged" when you own the decision as the merging maintainer,
-  "Signed off on" for FCPs and policy calls;
-  if the review was only a button press, the item belongs in daily.md
-
 ## Verification
 
 Before inserting a week, check:
@@ -236,9 +201,3 @@ Before inserting a week, check:
 - trailing ` —` on the last prose line before the link block, links comma-separated
 - no trailing whitespace
 - no bullet whose first line joins two verbs with "and"
-
-## Connecting to $WORK
-
-- When open source work is motivated by $WORK needs, note the connection
-- Use generic framing: "At $WORK we are experimenting with..."
-- Keep metrics and project details out per confidentiality rules
