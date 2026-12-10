@@ -1,5 +1,25 @@
 # Daily worklogs
 
+## 2026-12-10
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/8545#issuecomment-7589419020
+  * Commented https://github.com/rust-lang/cargo/issues/17889#issuecomment-7598116888
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/17887#pullrequestreview-6274250255
+  * Commented https://github.com/rust-lang/cargo/pull/17881#discussion_r4874333014
+  * Commented https://github.com/rust-lang/cargo/pull/17888#pullrequestreview-6291530592
+  * Commented https://github.com/rust-lang/cargo/pull/17882#pullrequestreview-6281802191
+  * Commented https://github.com/rust-lang/cargo/pull/17645#pullrequestreview-6292874818
+  * Merged https://github.com/rust-lang/cargo/pull/17786#pullrequestreview-6292889842
+* PR submissions
+  * Created https://github.com/rust-lang/cargo/pull/17892
+  * Merged https://github.com/rust-lang/cargo/pull/17891
+  * Created https://github.com/rust-lang/rust/pull/167422
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/llm.20investigation.20of.20low.20hanging.20fruit.20for.20target.20dir.20opt/near/648913611
+  * Created https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/raising.20default.20minimum.20TLS.20version.2C.20and.20prepare.20for.20PQC/near/648946452
+
 ## 2026-12-09
 
 * Issue triages
