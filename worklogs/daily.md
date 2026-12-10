@@ -1,5 +1,14 @@
 # Daily worklogs
 
+## 2026-12-08
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/17824#issuecomment-7524495432
+  * Created https://github.com/celinval/crabshell/issues/9
+  * Created https://github.com/celinval/crabshell/issues/10
+* PR reviews
+  * Closed https://github.com/rust-lang/cargo/pull/17875#issuecomment-7519719769
+
 ## 2026-12-07
 
 * Issue triages
