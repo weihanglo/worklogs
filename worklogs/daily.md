@@ -1,5 +1,22 @@
 # Daily worklogs
 
+## 2026-12-11
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/17857#issuecomment-7622371622
+  * Created https://github.com/rust-lang/cargo/issues/17898
+* PR reviews
+  * Commented https://github.com/rust-lang/cargo/pull/17881#pullrequestreview-6300232108
+  * Merged https://github.com/rust-lang/cargo/pull/17888#pullrequestreview-6303420047
+  * Commented https://github.com/rust-lang/cargo/pull/17645#discussion_r4894769843
+  * Commented https://github.com/rust-lang/rust-forge/pull/1170#issuecomment-7640136431
+  * Merged https://github.com/rust-lang/cargo/pull/17896#pullrequestreview-6309983477
+* PR submissions
+  * Created https://github.com/mozilla/sccache/pull/3114
+  * Created https://github.com/rust-lang/cargo/pull/17899
+* Discussions
+  * Created https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Switch.20to.20reqwest.20for.20registry.20requests/with/649451160
+
 ## 2026-12-10
 
 * Issue triages
