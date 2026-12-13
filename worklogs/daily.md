@@ -1,5 +1,19 @@
 # Daily worklogs
 
+## 2026-12-12
+
+* Issue triages
+  * Commented https://github.com/libgit2/libgit2/discussions/7149#discussioncomment-20341687
+  * Commented https://github.com/libgit2/libgit2/pull/7337#issuecomment-7652929155
+  * Commented https://github.com/rust-lang/cargo/issues/17453#issuecomment-7653221933
+  * Commented https://github.com/rust-lang/cargo/issues/17898#issuecomment-7654267564
+* PR reviews
+  * Merged https://github.com/rust-lang/git2-rs/pull/1386#pullrequestreview-6316289170
+  * Merged https://github.com/rust-lang/git2-rs/pull/1384#pullrequestreview-6316303193
+* PR submissions
+  * Merged https://github.com/rust-lang/git2-rs/pull/1387
+  * Merged https://github.com/rust-lang/git2-rs/pull/1388
+
 ## 2026-12-11
 
 * Issue triages
