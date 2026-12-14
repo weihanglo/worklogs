@@ -1,5 +1,90 @@
 # Weekly summaries
 
+## 2026-12-14
+
+* Merged the shared-storage foundation of the Cargo cross-workspace cache goal, now on nightly,
+  so Cargo can deduplicate identical build artifacts across workspaces and git worktrees,
+  such as those LLM agent workflows spin up, with shared caching to build on top.
+  A big step for the target directory size goal as well —
+  [rust-lang/cargo#17512](https://github.com/rust-lang/cargo/pull/17512),
+  [rust-lang/cargo#17453](https://github.com/rust-lang/cargo/issues/17453#issuecomment-7653221933),
+  [rust-lang/cargo#17906](https://github.com/rust-lang/cargo/pull/17906),
+  [rust-lang/goals#626](https://github.com/rust-lang/goals/issues/626),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830)
+* Proposed moving rustc's incremental cache into each build unit's directory,
+  so per-unit garbage collection can reclaim one of the largest shares of a target directory.
+  Target directories in daily use, never idle long enough for whole-directory GC, then stop only growing,
+  a key piece of the target directory size and cross-workspace cache goals —
+  [rust-lang/cargo#17898](https://github.com/rust-lang/cargo/issues/17898),
+  [rust-lang/cargo#17899](https://github.com/rust-lang/cargo/pull/17899),
+  [rust-lang/cargo#17889](https://github.com/rust-lang/cargo/issues/17889),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830),
+  [rust-lang/goals#626](https://github.com/rust-lang/goals/issues/626)
+* Helped land the resolver step of the registry-withholding RFC,
+  so Cargo skips versions crates.io quarantines during a security investigation,
+  with clearer diagnostics left for a follow-up.
+  Part of the crates.io Supply Chain Hardening goal that $WORK funds —
+  [rust-lang/cargo#17883](https://github.com/rust-lang/cargo/pull/17883),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821),
+  [rust-lang/goals#816](https://github.com/rust-lang/goals/issues/816)
+* Discussed and reviewed the builtin source for the [build-std](https://rust-lang.github.io/rust-project-goals/2026/build-std.html) goal,
+  rewritten along last week's narrower in-memory design,
+  so standard library dependencies now resolve and appear in the lockfile.
+  build-std is wanted by embedded users and by many teams at $WORK —
+  [rust-lang/cargo#17888](https://github.com/rust-lang/cargo/pull/17888),
+  [rust-lang/cargo#16960](https://github.com/rust-lang/cargo/issues/16960)
+* Landed a contributor's fix for `trim-paths` leaking real paths through a symlinked workspace, `CARGO_HOME`, or `OUT_DIR`,
+  a gap in the newly stabilized feature.
+  On the ecosystem side, proposed that sccache leave Cargo's remap hints out of its cache keys.
+  `trim-paths` is a standing `$WORK` need —
+  [rust-lang/cargo#17882](https://github.com/rust-lang/cargo/pull/17882),
+  [rust-lang/cargo#17878](https://github.com/rust-lang/cargo/issues/17878),
+  [mozilla/sccache#3114](https://github.com/mozilla/sccache/pull/3114)
+* Opened the macOS fixes for Cargo's post-quantum TLS gap,
+  moving both curl and libgit2 off Apple's legacy TLS while still trusting the system's certificates,
+  so macOS users get the post-quantum key exchange Linux users already have —
+  [rust-lang/cargo#17892](https://github.com/rust-lang/cargo/pull/17892),
+  [libgit2/libgit2#7584](https://github.com/libgit2/libgit2/pull/7584),
+  [rust-lang/cargo#17864](https://github.com/rust-lang/cargo/issues/17864),
+  [#t-cargo > raising default minimum TLS version, and prepare for PQC](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/raising.20default.20minimum.20TLS.20version.2C.20and.20prepare.20for.20PQC/near/648946452)
+* Kicked off moving Cargo's registry requests from curl to reqwest, now under implementation,
+  part of migrating Cargo off libcurl.
+  A parity check put `file://` URLs as the main gap,
+  and native TLS stays a build option for distro packagers relying on system OpenSSL —
+  [#t-cargo > Switch to reqwest for registry requests](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Switch.20to.20reqwest.20for.20registry.20requests/with/649451160),
+  [rust-lang/cargo#17874](https://github.com/rust-lang/cargo/issues/17874#issuecomment-7484094983),
+  [rust-lang/cargo#17880](https://github.com/rust-lang/cargo/pull/17880),
+  [rust-lang/git2-rs#1378](https://github.com/rust-lang/git2-rs/pull/1378)
+* Answered the debugging community's pushback on the `line-tables-only` `dev` default on the team's behalf:
+  faster builds and smaller target directories still win as the default,
+  but it stays nightly-only until the transition concerns are sorted out.
+  Invited debugger and IDE authors to help surface missing debuginfo ahead of a call-for-testing blog post —
+  [rust-lang/cargo#17788](https://github.com/rust-lang/cargo/issues/17788#issuecomment-7562130598)
+* Triaged an LLM-assisted search for target directory quick wins by another Project member,
+  picking the Cargo fixes worth taking.
+  Before turning off incremental compilation for build scripts, asked for an ecosystem-wide survey,
+  since the same profile knob also covers proc-macros —
+  [#t-cargo > llm investigation of low hanging fruit for target dir opt](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/llm.20investigation.20of.20low.20hanging.20fruit.20for.20target.20dir.20opt/near/648913611),
+  [rust-lang/cargo#8545](https://github.com/rust-lang/cargo/issues/8545#issuecomment-7589419020)
+* Landed another contributor step in the libgit2 removal plan:
+  Cargo can now resolve git refs with the Git CLI behind `-Zgit=resolve-ref`.
+  Relayed the team's direction that the Git CLI replaces libgit2 wherever it can,
+  keeping a fallback while Cargo cannot assume `git` is installed —
+  [rust-lang/cargo#17881](https://github.com/rust-lang/cargo/pull/17881),
+  [rust-lang/cargo#17824](https://github.com/rust-lang/cargo/issues/17824#issuecomment-7524495432)
+* Pushed for feedback ahead of the libgit2 2.0 release,
+  asking upstream which blockers remain now that Cargo's trial on the matching git2 release candidate has hit none,
+  and pointing users waiting on 2.0 at that release candidate to test —
+  [libgit2/libgit2#7337](https://github.com/libgit2/libgit2/pull/7337#issuecomment-7652929155),
+  [libgit2/libgit2#7149](https://github.com/libgit2/libgit2/discussions/7149#discussioncomment-20341687)
+* Landed a contributor's git2-rs soundness fix,
+  so `Pathspec::match_diff` results can no longer outlive the diff they point into,
+  a use-after-free reachable from safe code —
+  [rust-lang/git2-rs#1386](https://github.com/rust-lang/git2-rs/pull/1386),
+  [rust-lang/git2-rs#1384](https://github.com/rust-lang/git2-rs/pull/1384),
+  [rust-lang/git2-rs#1388](https://github.com/rust-lang/git2-rs/pull/1388),
+  [rust-lang/git2-rs#1389](https://github.com/rust-lang/git2-rs/pull/1389)
+
 ## 2026-12-07
 
 * Proposed that `cargo update` keep a locked version that is no longer a candidate
