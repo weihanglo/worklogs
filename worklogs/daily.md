@@ -1,5 +1,18 @@
 # Daily worklogs
 
+## 2026-12-14
+
+* Issue triages
+  * Commented https://github.com/mozilla/sccache/issues/358#issuecomment-7703842829
+  * Commented https://github.com/rust-lang/cargo/issues/17898#issuecomment-7718604955
+  * Commented https://github.com/rust-lang/cargo/issues/17889#issuecomment-7720136284
+  * Commented https://github.com/rust-lang/cargo/issues/12912#issuecomment-7722586005
+* PR reviews
+  * Merged https://github.com/rust-lang/jobserver-rs/pull/132#pullrequestreview-6343289060
+  * Merged https://github.com/rust-lang/jobserver-rs/pull/131#pullrequestreview-6343295219
+  * Commented https://github.com/rust-lang/jobserver-rs/pull/129#discussion_r4923547743
+  * Commented https://github.com/rust-lang/jobserver-rs/pull/128#pullrequestreview-6343844912
+
 ## 2026-12-13
 
 * Issue triages
