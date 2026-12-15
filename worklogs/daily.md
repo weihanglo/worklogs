@@ -1,5 +1,24 @@
 # Daily worklogs
 
+## 2026-12-15
+
+* Issue triages
+  * Commented https://github.com/rust-lang/rust/issues/167153#issuecomment-7746412707
+  * Commented https://github.com/rust-lang/cargo/issues/17924#issuecomment-7751363147
+  * Commented https://github.com/sagebind/curl-rust/pull/708#issuecomment-7759665977
+  * Closed https://github.com/rust-lang/cargo/issues/15529#issuecomment-7759998392
+* PR reviews
+  * Commented https://github.com/rust-lang/cargo/pull/17916#pullrequestreview-6344644138
+  * Commented https://github.com/rust-lang/cargo/pull/17926#discussion_r4940320507
+* PR submissions
+  * Commented https://github.com/libgit2/libgit2/pull/7584#discussion_r4929095037
+  * Created https://github.com/rust-lang/team/pull/3044
+  * Merged https://github.com/rust-lang/jobserver-rs/pull/136
+  * Merged https://github.com/rust-lang/jobserver-rs/pull/137
+  * Merged https://github.com/rust-lang/cargo/pull/17925
+* Discussions
+  * Created https://rust-lang.zulipchat.com/#narrow/channel/131828-t-compiler/topic/Path.20to.20stabilize.20.60-Zdebuginfo-for-profiling.60/with/650493414
+
 ## 2026-12-14
 
 * Issue triages
