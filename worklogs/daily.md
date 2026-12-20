@@ -1,5 +1,17 @@
 # Daily worklogs
 
+## 2026-12-17
+
+* Issue triages
+  * Commented https://github.com/rust-lang/cargo/issues/17932#issuecomment-7817454358
+* PR reviews
+  * Commented https://github.com/rust-lang/goals/pull/899#issuecomment-7810396498
+* PR submissions
+  * Merged https://github.com/rust-lang/cargo/pull/17934
+  * Merged https://github.com/rust-lang/cargo/pull/17935
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Golang.201.2E28.20vetfiles/with/651828879
+
 ## 2026-12-16
 
 * Issue triages
