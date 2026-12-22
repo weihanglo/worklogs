@@ -1,5 +1,86 @@
 # Weekly summaries
 
+## 2026-12-21
+
+* Shepherded the fix for a 1.101 beta regression that broke split debuginfo after incremental rebuilds.
+  The rustc bug behind it also blocks shared object storage for split-debuginfo users —
+  [rust-lang/cargo#17867](https://github.com/rust-lang/cargo/issues/17867),
+  [rust-lang/cargo#17925](https://github.com/rust-lang/cargo/pull/17925),
+  [rust-lang/cargo#17950](https://github.com/rust-lang/cargo/pull/17950),
+  [rust-lang/rust#167153](https://github.com/rust-lang/rust/issues/167153#issuecomment-7746412707)
+* Continued the per-unit GC work for the target directory size and cross-workspace cache goals,
+  reviewing the GC tracking schema,
+  and showing that per-unit incremental directories also stop builds with different `RUSTFLAGS` from evicting each other's incremental state —
+  [rust-lang/cargo#17889](https://github.com/rust-lang/cargo/issues/17889#issuecomment-7720136284),
+  [rust-lang/cargo#17898](https://github.com/rust-lang/cargo/issues/17898#issuecomment-7718604955),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830),
+  [rust-lang/goals#626](https://github.com/rust-lang/goals/issues/626)
+* Helped land clearer errors for versions crates.io withholds during a security investigation,
+  pointing at the version page and suggesting `cargo update` where it helps,
+  the follow-up to last week's resolver step of the registry-withholding RFC.
+  Part of the crates.io Supply Chain Hardening goal that $WORK funds —
+  [rust-lang/cargo#17916](https://github.com/rust-lang/cargo/pull/17916),
+  [rust-lang/cargo#17821](https://github.com/rust-lang/cargo/issues/17821),
+  [rust-lang/goals#816](https://github.com/rust-lang/goals/issues/816)
+* Proposed that `trim-paths = "object"` sanitize paths as fully as `all` while diagnostics keep pointing at local files,
+  since measurements showed only fully trimmed builds give identical artifacts across different source paths,
+  which shared storage needs for deduplication.
+  Also supported the proposed 2027 goal for a more reproducible Rust toolchain,
+  suggesting it name source availability as the main gap left.
+  `trim-paths` is a standing `$WORK` need,
+  and better reproducibility helps all build tool integrations —
+  [#t-compiler > Hermetic and reproducible builds for the long term?](https://rust-lang.zulipchat.com/#narrow/channel/131828-t-compiler/topic/Hermetic.20and.20reproducible.20builds.20for.20the.20long.20term.3F/near/652233344),
+  [mozilla/sccache#358](https://github.com/mozilla/sccache/issues/358#issuecomment-7703842829),
+  [rust-lang/goals#899](https://github.com/rust-lang/goals/pull/899#issuecomment-7810396498),
+  [rust-lang/rust#167781](https://github.com/rust-lang/rust/issues/167781#issuecomment-7849589937)
+* Landed two Cargo security fixes:
+  registry tokens no longer show up in HTTP debug logs over HTTP/2 and HTTP/3,
+  with review extending the redaction to proxy credentials,
+  and files Cargo makes writable are no longer writable by group and other users —
+  [rust-lang/cargo#17926](https://github.com/rust-lang/cargo/pull/17926),
+  [rust-lang/cargo#17949](https://github.com/rust-lang/cargo/pull/17949)
+* Released git2 0.22.0 on libgit2 2.0.0 a day after upstream,
+  bringing SHA-256 repositories to git2 users and unblocking Cargo's SHA-256 and reftable support,
+  along with four contributor memory-safety and leak fixes.
+  Earlier in the week, shipped libgit2's 1.9.8 security fixes to git2 0.21 users within a day of upstream.
+  The SHA-256 support in git2-rs and Cargo is pretty timeline-sensitive,
+  as Git CLI project is going to release v3 defaulting to SHA-256 around 2027 March-April —
+  [rust-lang/git2-rs#1401](https://github.com/rust-lang/git2-rs/pull/1401),
+  [rust-lang/git2-rs#1396](https://github.com/rust-lang/git2-rs/pull/1396),
+  [rust-lang/git2-rs#1398](https://github.com/rust-lang/git2-rs/pull/1398),
+  [rust-lang/git2-rs#1393](https://github.com/rust-lang/git2-rs/pull/1393),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942#issuecomment-7891195248),
+  [rust-lang/cargo#15184](https://github.com/rust-lang/cargo/issues/15184#issuecomment-7891271707)
+* Continued the macOS post-quantum TLS fix:
+  libgit2 merged the Apple trust store support contributed last week,
+  and git2 0.22.0 uses it by default, so git2 users on macOS can also reach TLS 1.3-only servers.
+  Cargo's curl half waits on a curl-rust update to curl 8.24 to avoid a Windows 10 regression —
+  [libgit2/libgit2#7584](https://github.com/libgit2/libgit2/pull/7584),
+  [rust-lang/git2-rs#1397](https://github.com/rust-lang/git2-rs/pull/1397),
+  [rust-lang/git2-rs#1322](https://github.com/rust-lang/git2-rs/issues/1322),
+  [sagebind/curl-rust#708](https://github.com/sagebind/curl-rust/pull/708#issuecomment-7759665977),
+  [rust-lang/cargo#17892](https://github.com/rust-lang/cargo/pull/17892)
+* Released jobserver 0.1.36, which Cargo and rustc use to share build parallelism,
+  with contributor fixes for deadlock, and performance improvements —
+  [rust-lang/jobserver-rs#137](https://github.com/rust-lang/jobserver-rs/pull/137),
+  [rust-lang/jobserver-rs#132](https://github.com/rust-lang/jobserver-rs/pull/132),
+  [rust-lang/jobserver-rs#129](https://github.com/rust-lang/jobserver-rs/pull/129),
+  [rust-lang/jobserver-rs#128](https://github.com/rust-lang/jobserver-rs/pull/128)
+* Sketched a design for giving builds VCS information, a long-standing request:
+  real VCS info is opt-in through config for release pipelines,
+  so development builds don't rebuild on every commit, the main complaint about existing tools.
+  Projects could then drop build scripts that only shell out to git —
+  [rust-lang/cargo#11456](https://github.com/rust-lang/cargo/issues/11456#issuecomment-7787741226)
+* Steered new uses of the `-Zbuild-analysis` log toward data it already records:
+  per-unit output sizes as a first measurement for the target directory size goal,
+  and memory-aware parallelism limits based on recorded peak memory —
+  [rust-lang/cargo#17924](https://github.com/rust-lang/cargo/issues/17924#issuecomment-7751363147),
+  [rust-lang/cargo#12912](https://github.com/rust-lang/cargo/issues/12912#issuecomment-7722586005)
+* Restarted the discussion on stabilizing `-Zdebuginfo-for-profiling`, which sample-based PGO needs,
+  with a contributor ready to help; a compiler team member is already drafting the stabilization report.
+  Sample-based PGO is something `$WORK` wants —
+  [#t-compiler > Path to stabilize `-Zdebuginfo-for-profiling`](https://rust-lang.zulipchat.com/#narrow/channel/131828-t-compiler/topic/Path.20to.20stabilize.20.60-Zdebuginfo-for-profiling.60/with/650493414)
+
 ## 2026-12-14
 
 * Merged the shared-storage foundation of the Cargo cross-workspace cache goal, now on nightly,
