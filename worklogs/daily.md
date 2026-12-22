@@ -1,5 +1,12 @@
 # Daily worklogs
 
+## 2026-12-22
+
+* PR submissions
+  * Created https://github.com/rust-lang/cargo/pull/17967
+  * Created https://github.com/rust-lang/rust/pull/168066
+  * Created https://github.com/rust-lang/rust/pull/168072
+
 ## 2026-12-21
 
 * Issue triages
