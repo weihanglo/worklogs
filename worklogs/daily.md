@@ -1,5 +1,20 @@
 # Daily worklogs
 
+## 2026-12-21
+
+* Issue triages
+  * Closed https://github.com/rust-lang/cargo/issues/15184#issuecomment-7924791138
+  * Commented https://github.com/rust-lang/rust/pull/167737#discussion_r5010583408
+  * Commented https://github.com/rust-lang/cargo/issues/17957#issuecomment-7934175070
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/17964/changes#pullrequestreview-6448423746
+  * Commented https://github.com/rust-lang/rust/pull/167737#discussion_r5010583408
+* PR submissions
+  * Created https://github.com/rust-lang/cargo/pull/17963
+  * Closed https://github.com/rust-lang/cargo/pull/17966
+* Discussions
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/selective.20LTO.20and.20profile.20rustflags/near/653638309
+
 ## 2026-12-20
 
 * Issue triages
