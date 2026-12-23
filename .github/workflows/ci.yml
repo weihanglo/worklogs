@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Rust checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # Check out the Rust sources.
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust components
+        run: rustup component add --toolchain stable rustfmt clippy
+
+      - name: Check formatting
+        run: cargo +stable fmt --all --check
+
+      - name: Run Clippy
+        run: cargo +stable clippy --locked --offline --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo +stable test --locked --offline
