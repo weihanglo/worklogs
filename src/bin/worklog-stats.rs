@@ -1,11 +1,3 @@
-#!/usr/bin/env -S cargo +nightly -Zscript
----cargo
-package.edition = "2024"
-
-[dependencies]
-# no dependencies needed
----
-
 //! # Worklog Statistics Tool
 //!
 //! A parser for the half-broken worklog format.
@@ -14,16 +6,16 @@ package.edition = "2024"
 //!
 //! ```console
 //! # Current year stats
-//! ./worklog-stats.rs worklogs/daily.md
+//! cargo run --bin worklog-stats -- worklogs/daily.md
 //!
 //! # Specific date range
-//! ./worklog-stats.rs worklogs/daily.md --from 2025-01 --to 2025-03
+//! cargo run --bin worklog-stats -- worklogs/daily.md --from 2025-01 --to 2025-03
 //!
 //! # Export to CSV
-//! ./worklog-stats.rs worklogs/daily.md --csv output.csv
+//! cargo run --bin worklog-stats -- worklogs/daily.md --csv output.csv
 //!
 //! # Combine options
-//! ./worklog-stats.rs worklogs/daily.md --from 2025 --to 2025 --csv output.csv
+//! cargo run --bin worklog-stats -- worklogs/daily.md --from 2025 --to 2025 --csv output.csv
 //! ```
 //!
 //! ## Date Formats
@@ -313,7 +305,7 @@ fn print_usage() {
         r#"Worklog Statistics Tool
 
 Usage:
-    worklog-stats.rs <input.md> [--from DATE] [--to DATE] [--csv OUTPUT]
+    worklog-stats <input.md> [--from DATE] [--to DATE] [--csv OUTPUT]
 
 Options:
     --from DATE    Start date (default: current year start)
@@ -326,10 +318,10 @@ Date formats:
     2025-07-15     Specific date
 
 Examples:
-    ./worklog-stats.rs worklogs/daily.md
-    ./worklog-stats.rs worklogs/daily.md --from 2025-01 --to 2025-06
-    ./worklog-stats.rs worklogs/daily.md --csv output.csv
-    ./worklog-stats.rs worklogs/daily.md --from 2025 --csv 2025.csv"#
+    cargo run --bin worklog-stats -- worklogs/daily.md
+    cargo run --bin worklog-stats -- worklogs/daily.md --from 2025-01 --to 2025-06
+    cargo run --bin worklog-stats -- worklogs/daily.md --csv output.csv
+    cargo run --bin worklog-stats -- worklogs/daily.md --from 2025 --csv 2025.csv"#
     );
 }
 

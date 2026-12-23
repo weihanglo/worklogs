@@ -20,14 +20,14 @@ They tell a cohesive story of the half-year rather than just aggregating monthly
 
 ### 0. Generate Statistics
 
-Run the statistics extraction script to get metrics for the summary header:
+Run the statistics command to get metrics for the summary header:
 
 ```bash
 # H1 stats (Jan-Jun)
-./worklog-stats.rs worklogs/daily.md --from 2025-01 --to 2025-06
+cargo run --bin worklog-stats -- worklogs/daily.md --from 2025-01 --to 2025-06
 
 # H2 stats (Jul-Dec)
-./worklog-stats.rs worklogs/daily.md --from 2025-07 --to 2025-12
+cargo run --bin worklog-stats -- worklogs/daily.md --from 2025-07 --to 2025-12
 ```
 
 Output looks like:

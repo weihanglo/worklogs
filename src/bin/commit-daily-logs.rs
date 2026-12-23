@@ -1,14 +1,7 @@
-#!/usr/bin/env -S cargo +nightly -Zscript
----cargo
-package.edition = "2024"
-
-[dependencies]
----
-
 //! Commit the oldest uncommitted daily worklog block with jj.
 //!
 //! Usage:
-//!   commit-daily-logs.rs [--commit]
+//!   commit-daily-logs [--commit]
 //!
 //! Behavior:
 //! - Finds the oldest uncommitted date block after the latest "log:" commit.
@@ -119,14 +112,14 @@ fn main() -> BoxResult<()> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     let mut dry_run = true;
     if args.len() > 1 {
-        eprintln!("Usage: commit-daily-logs.rs [--commit]");
+        eprintln!("Usage: commit-daily-logs [--commit]");
         process::exit(1);
     }
     if let Some(flag) = args.first() {
         if flag == "--commit" {
             dry_run = false;
         } else {
-            eprintln!("Usage: commit-daily-logs.rs [--commit]");
+            eprintln!("Usage: commit-daily-logs [--commit]");
             process::exit(1);
         }
     }
