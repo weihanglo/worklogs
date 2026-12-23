@@ -13,6 +13,11 @@ const ENTRIES: &[Entry] = &[];
 
 fn main() -> io::Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let path = root.join("worklogs/daily.md");
+    let input = fs::read_to_string(&path)?;
+    worklogs::daily::parse("worklogs/daily.md", &input)
+        .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
+
     let site = root.join("site");
     let output = root.join("target/pages");
     // A removed entry must disappear from the next build, even when building locally.

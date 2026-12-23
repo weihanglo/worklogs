@@ -19,6 +19,7 @@ use std::fs;
 use std::process;
 use std::process::Command;
 use std::process::Stdio;
+use worklogs::daily;
 
 type BoxResult<T> = Result<T, Box<dyn error::Error>>;
 
@@ -48,64 +49,7 @@ fn jj(args: &[&str]) -> BoxResult<String> {
     if !output.status.success() {
         return Err(error(format!("command failed: jj {}", args.join(" "))));
     }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-}
-
-fn is_date(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    if bytes.len() != 10 {
-        return false;
-    }
-    if bytes[4] != b'-' || bytes[7] != b'-' {
-        return false;
-    }
-    bytes
-        .iter()
-        .enumerate()
-        .all(|(i, b)| matches!(i, 4 | 7) || b.is_ascii_digit())
-}
-
-fn split_lines(input: &str) -> (Vec<String>, bool) {
-    let ends_with_newline = input.ends_with('\n');
-    let lines = input.lines().map(|line| line.to_string()).collect();
-    (lines, ends_with_newline)
-}
-
-fn validate_header(lines: &[String], source: &str) -> BoxResult<()> {
-    if lines.len() < 2 {
-        return Err(error(format!("{source} is too short")));
-    }
-    if lines[0] != "# Daily worklogs" || !lines[1].is_empty() {
-        return Err(error(format!("{source} has unexpected header")));
-    }
-    Ok(())
-}
-
-#[derive(Debug)]
-struct Heading {
-    date: String,
-    line_idx: usize,
-}
-
-fn collect_headings(lines: &[String]) -> BoxResult<Vec<Heading>> {
-    let mut headings = Vec::new();
-    for (idx, line) in lines.iter().enumerate() {
-        let Some(date) = line.strip_prefix("## ") else {
-            continue;
-        };
-        let date = date.trim();
-        if !is_date(date) {
-            return Err(error(format!(
-                "invalid date format at line {}: {date}",
-                idx + 1
-            )));
-        }
-        headings.push(Heading {
-            date: date.to_string(),
-            line_idx: idx,
-        });
-    }
-    Ok(headings)
+    Ok(String::from_utf8(output.stdout)?)
 }
 
 fn main() -> BoxResult<()> {
@@ -149,7 +93,7 @@ fn main() -> BoxResult<()> {
         "description.first_line()",
     ])?;
 
-    if last_subject.is_empty() {
+    if last_subject.trim().is_empty() {
         return Err(error("no prior \"log: YYYY-MM-DD\" commit found"));
     }
     let last_date = last_subject
@@ -161,16 +105,11 @@ fn main() -> BoxResult<()> {
     let base_content = jj(&["file", "show", "-r", "@-", DAILY_PATH])?;
     let current_content = fs::read_to_string(DAILY_PATH)?;
 
-    let (base_lines, base_trailing_newline) = split_lines(&base_content);
-    let (current_lines, current_trailing_newline) = split_lines(&current_content);
-
-    validate_header(&base_lines, "@-:worklogs/daily.md")?;
-    validate_header(&current_lines, DAILY_PATH)?;
-
-    let headings = collect_headings(&current_lines)?;
-    let last_pos = headings
+    daily::parse("@-:worklogs/daily.md", &base_content)?;
+    let days = daily::parse(DAILY_PATH, &current_content)?;
+    let last_pos = days
         .iter()
-        .position(|heading| heading.date == last_date)
+        .position(|day| day.date == last_date)
         .ok_or_else(|| {
             error(format!(
                 "last log date not found in {DAILY_PATH}: {last_date}"
@@ -182,49 +121,41 @@ fn main() -> BoxResult<()> {
         return Ok(());
     }
 
-    let target_idx = last_pos - 1;
-    let target_heading = &headings[target_idx];
-    let block_start = target_heading.line_idx;
-    let block_end = if let Some(next_heading) = headings.get(target_idx + 1) {
-        next_heading.line_idx
-    } else {
-        current_lines.len()
-    };
-    let block_lines = &current_lines[block_start..block_end];
+    let target = &days[last_pos - 1];
+    let block_start = target.line - 1;
+    let block_end = days[last_pos].line - 1;
+    // Retain the original Markdown, including line endings and blank lines.
+    let block: String = current_content
+        .split_inclusive('\n')
+        .skip(block_start)
+        .take(block_end - block_start)
+        .collect();
 
     if dry_run {
-        println!("dry-run: would commit log: {}", target_heading.date);
+        println!("dry-run: would commit log: {}", target.date);
         println!("dry-run: block lines {}..{}", block_start + 1, block_end);
-        for line in block_lines {
-            println!("{line}");
-        }
+        print!("{block}");
         return Ok(());
     }
 
-    println!("commit log: {}", target_heading.date);
+    println!("commit log: {}", target.date);
     println!("block lines {}..{}", block_start + 1, block_end);
-    for line in block_lines {
-        println!("{line}");
-    }
-
-    let mut new_lines = Vec::new();
-    new_lines.push(base_lines[0].clone());
-    new_lines.push(base_lines[1].clone());
-    new_lines.extend(block_lines.iter().cloned());
-    new_lines.extend(base_lines.iter().skip(2).cloned());
-
-    let mut new_content = new_lines.join("\n");
-    let should_end_with_newline = base_trailing_newline || current_trailing_newline;
-    if should_end_with_newline {
-        new_content.push('\n');
-    }
+    print!("{block}");
+    let mut new_content = base_content;
+    let header_len = new_content
+        .split_inclusive('\n')
+        .take(2)
+        .map(str::len)
+        .sum();
+    new_content.insert_str(header_len, &block);
+    daily::parse(DAILY_PATH, &new_content)?;
 
     // jj has no index: write the target content, let `jj commit` snapshot
     // and split it out by path, then restore the full file. Restore happens
     // before error propagation so the working copy never keeps a truncated
     // daily.md.
     fs::write(DAILY_PATH, &new_content)?;
-    let message = format!("log: {}", target_heading.date);
+    let message = format!("log: {}", target.date);
     let commit_result = jj(&["commit", DAILY_PATH, "-m", &message]);
     fs::write(DAILY_PATH, &current_content)?;
     commit_result?;

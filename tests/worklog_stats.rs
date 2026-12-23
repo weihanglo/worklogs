@@ -53,7 +53,7 @@ fn counts_distinct_targets_in_range() {
 }
 
 #[test]
-fn malformed_lines() {
+fn rejects_unknown_actions_with_line_numbers() {
     let output = stats(
         "# Daily worklogs
 
@@ -67,7 +67,8 @@ fn malformed_lines() {
 ",
         &["--from", "2024", "--to", "2024"],
     );
-    assert!(output.status.success());
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(stdout.contains("* 2 PRs reviewed"));
+    assert!(!output.status.success());
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.contains("daily.md:7:"), "{stderr}");
+    assert!(stderr.contains("Commmented"), "{stderr}");
 }
