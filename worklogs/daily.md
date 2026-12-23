@@ -400,7 +400,6 @@
 
 * Issue triages
   * Commented https://github.com/rust-lang/cargo/issues/17788#issuecomment-7111519385
-* PR reviews
 * PR submissions
   * Created https://github.com/rust-lang/cargo/pull/17790
 
@@ -484,7 +483,6 @@
   * Commented https://github.com/rust-lang/cargo/issues/13020#issuecomment-6936480237
 * PR reviews
   * Commented https://github.com/rust-lang/cargo/pull/17751#issuecomment-6938448331
-  * Commented 
 * PR submissions
   * Merged https://github.com/rust-lang/cargo/pull/17747
   * Merged https://github.com/rust-lang/cargo/pull/17748
@@ -555,7 +553,7 @@
   * Merged https://github.com/rust-lang/cargo/pull/17713#pullrequestreview-5869342924
   * Commented https://github.com/rust-lang/cargo/pull/17567#discussion_r4546539517
 * PR submissions
-  * https://github.com/rust-lang/cargo/pull/17715
+  * Created https://github.com/rust-lang/cargo/pull/17715
 * Discussions
   * Created https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Should.20t-cargo.20continue.20using.20FCP.3F/with/639508317
 
@@ -569,7 +567,7 @@
 * PR submissions
   * Created https://github.com/rust-lang/cargo/pull/17709
 * Discussions
-  * Commmented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Interaction.20of.20Cargo.20jobserver.20tests.20and.20parallel.20frontend/near/639152114
+  * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Interaction.20of.20Cargo.20jobserver.20tests.20and.20parallel.20frontend/near/639152114
 
 ## 2026-11-09
 
@@ -588,7 +586,7 @@
   * Commented https://github.com/rust-lang/cargo/pull/17683#discussion_r4506358028
   * Merged https://github.com/rust-lang/cargo/pull/17703#pullrequestreview-5819270176
   * Merged https://github.com/rust-lang/team/pull/2928#pullrequestreview-5819258478
-  * Commented Merged https://github.com/rust-lang/cargo/pull/17683#pullrequestreview-5821456623
+  * Merged https://github.com/rust-lang/cargo/pull/17683#pullrequestreview-5821456623
   * Merged https://github.com/rust-lang/cargo/pull/17699#pullrequestreview-5821713640
 * Discussions
   * Commented https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/Interaction.20of.20Cargo.20jobserver.20tests.20and.20parallel.20frontend/near/638505688
@@ -2173,7 +2171,7 @@
 ## 2026-05-26
 
 * PR reviews
- * Commented https://github.com/rust-lang/cargo/pull/17035#discussion_r3302793788
+  * Commented https://github.com/rust-lang/cargo/pull/17035#discussion_r3302793788
 * PR submissions
   * Created https://github.com/rust-lang/rust/pull/156997
 
@@ -2235,7 +2233,6 @@
 * PR submissions
   * Created https://github.com/rust-lang/cargo/pull/17002
   * Merged https://github.com/libgit2/libgit2/pull/7266
-  
 ## 2026-05-15
 
 * PR reviews
@@ -2464,7 +2461,7 @@
   * Merged https://github.com/rust-lang/cargo/pull/16912#pullrequestreview-4143421521
 * PR submissions
   * Merged https://github.com/bmwill/diffy/pull/76
-  * Merged https://github.com/bmwill/diffy/pull/71 
+  * Merged https://github.com/bmwill/diffy/pull/71
   * Created https://github.com/bmwill/diffy/pull/77
   * Created https://github.com/bmwill/diffy/pull/78
 
@@ -2614,7 +2611,6 @@
   * Created https://github.com/bmwill/diffy/pull/55
   * Created https://github.com/bmwill/diffy/pull/56
   * Created https://github.com/bmwill/diffy/pull/57
-  
 
 ## 2026-04-08
 
@@ -2743,7 +2739,6 @@
   * Commented https://github.com/rust-lang/cargo/pull/16807#discussion_r3010722770
 * PR submissions
   * Created https://github.com/rust-lang/cargo/pull/16808
-  
 
 ## 2026-03-29
 
@@ -3095,7 +3090,7 @@
   * Commented https://github.com/rust-lang/cargo/pull/16599#discussion_r2779354776
   * Merged https://github.com/rust-lang/cargo/pull/16602#pullrequestreview-3769860705
 * PR submissions
-  * Merged https://github.com/rust-lang/cargo/pull/16601 
+  * Merged https://github.com/rust-lang/cargo/pull/16601
 
 ## 2026-02-06
 
@@ -5158,9 +5153,6 @@
   * Commented https://github.com/rust-lang/cargo/issues/15568#issuecomment-2898205356
 * Discussions
   * Created [#t-infra > [Cargo] new commit didn't dismiss auto-merge](https://rust-lang.zulipchat.com/#narrow/channel/242791-t-infra/topic/.5BCargo.5D.20new.20commit.20didn't.20dismiss.20auto-merge/with/519652397)
-
-## 2025-05-20
-
 * FCP reviews
   * Created https://github.com/rust-lang/cargo/pull/15534#issuecomment-2895041742
 * PR reviews
@@ -6975,7 +6967,7 @@
 * Issue triages
   * Closed https://github.com/rust-lang/cargo/issues/14706#issuecomment-2424017282
   * Commented https://github.com/rust-lang/cargo/pull/14137#issuecomment-2424023556
-  * Commented  https://github.com/rust-lang/cargo/issues/14697#issuecomment-2424117678
+  * Commented https://github.com/rust-lang/cargo/issues/14697#issuecomment-2424117678
   * Commented https://github.com/rust-lang/cargo/issues/14708#issuecomment-2424527361
   * Commented https://github.com/rust-lang/rust-project-goals/issues/108#issuecomment-2424184357
 * PR submissions
@@ -7055,7 +7047,7 @@
 * PR reviews
   * Merged https://github.com/rust-lang/cargo/pull/14675#issuecomment-2408621608
 
-## 2023-10-11
+## 2024-10-11
 
 * Issue triages
   * Commented https://github.com/rust-lang/cargo/issues/14672#issuecomment-2407461721
@@ -7405,7 +7397,8 @@
 ## 2024-09-02
 
 * Issue triages
-  * Closed https://github.com/rust-lang/cargo/issues/14485#issuecomment-2324751096https://github.com/rust-lang/rust/issues/129889#issuecomment-2324758441
+  * Closed https://github.com/rust-lang/cargo/issues/14485#issuecomment-2324751096
+  * Commented https://github.com/rust-lang/rust/issues/129889#issuecomment-2324758441
 
 ## 2024-09-01
 
@@ -7667,7 +7660,7 @@
   * Created https://github.com/rust-lang/cargo/pull/14339#discussion_r1700125404
   * Merged https://github.com/rust-lang/rust/pull/128510
 
-## 2024-07-30
+## 2024-07-31
 
 * Issue triages
   * Commented https://github.com/rust-lang/cargo/issues/14330#issuecomment-2261710066
@@ -10069,7 +10062,6 @@
 
 * Issue triages
   * Tracked https://github.com/rust-lang/cargo/issues/13138
-* PR reviews
 * PR reviews
   * Merged https://github.com/rust-lang/cargo/pull/13128#pullrequestreview-1773094540
   * Merged https://github.com/rust-lang/cargo/pull/13140#pullrequestreview-1773110386
@@ -13318,7 +13310,7 @@
 ## 2023-01-26
 
 * Issue triages
-  * Commented [https://github.](https://github.com/rust-lang/cargo/issues/11629)[com/rust-lang/cargo/issues/11629#issuecomment-1405608394](https://github.com/rust-lang/cargo/issues/11629#issuecomment-1405608394)
+  * Commented https://github.com/rust-lang/cargo/issues/11629#issuecomment-1405608394
 * PR reviews
   * Merged https://github.com/rust-lang/cargo/pull/11347#pullrequestreview-1271552807
   * Merged https://github.com/rust-lang/cargo/pull/11632#pullrequestreview-1272056023
