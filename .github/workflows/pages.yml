@@ -3,11 +3,12 @@ name: Publish worklog gallery
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -41,6 +42,7 @@ jobs:
 
   deploy:
     name: Deploy gallery
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
