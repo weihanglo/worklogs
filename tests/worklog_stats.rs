@@ -21,7 +21,7 @@ fn stats(input: &str, args: &[&str]) -> Output {
 }
 
 #[test]
-fn counts_distinct_targets_in_range() {
+fn counts_distinct_targets_through_the_last_day_of_february() {
     let output = stats(
         "# Daily worklogs
 
@@ -42,7 +42,7 @@ fn counts_distinct_targets_in_range() {
 * PR submissions
   * Updated private pull request
 ",
-        &["--from", "2024-02-28", "--to", "2024-02-29"],
+        &["--from", "2024-02-28", "--to", "2024-02"],
     );
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
@@ -53,7 +53,7 @@ fn counts_distinct_targets_in_range() {
 }
 
 #[test]
-fn rejects_unknown_actions_with_line_numbers() {
+fn rejects_unknown_actions_even_outside_the_requested_range() {
     let output = stats(
         "# Daily worklogs
 
@@ -65,7 +65,7 @@ fn rejects_unknown_actions_with_line_numbers() {
 * Unknown category
   * Updated https://github.com/example/tool/pull/3
 ",
-        &["--from", "2024", "--to", "2024"],
+        &["--from", "2025", "--to", "2025"],
     );
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
