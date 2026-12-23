@@ -25,13 +25,11 @@
 //! - `2025-07-15` — specific date
 
 use std::collections::{HashMap, HashSet};
-use std::env;
-use std::error;
-use std::fmt;
 use std::fmt::Display;
 use std::fs::File;
 use std::io::Write as _;
-use std::process;
+use std::{env, error, fmt, process};
+
 use worklogs::daily::{self, Kind};
 
 type BoxResult<T> = Result<T, Box<dyn error::Error>>;

@@ -11,14 +11,10 @@
 //! - The working copy is snapshotted up front, so any mid-run failure is
 //!   recoverable via `jj op restore`.
 
-use std::env;
-use std::error;
-use std::fmt;
 use std::fmt::Display;
-use std::fs;
-use std::process;
-use std::process::Command;
-use std::process::Stdio;
+use std::process::{Command, Stdio};
+use std::{env, error, fmt, fs, process};
+
 use worklogs::daily;
 
 type BoxResult<T> = Result<T, Box<dyn error::Error>>;
