@@ -31,4 +31,13 @@ test("filter the heatmap and open a day", async t => {
   assert.ok(reviews.every(row => row.includes("PR reviews")));
   assert.match(await date.innerText(), /February 29, 2024/);
   assert.match(await rows.getByRole("link").first().getAttribute("href"), /^https:\/\/github\.com\//);
+
+  await page.getByLabel("Year").selectOption("2026");
+  await page.getByRole("button", { name: /Nov 25/ }).click();
+  await page.getByRole("button", { name: /Dec 7 / }).hover();
+  assert.match(await page.locator("#tip").innerText(), /Dec 7 · 1 entry/);
+  assert.match(await date.innerText(), /November 25, 2026/);
+  const pr = page.getByRole("link", { name: "rust-lang/cargo#17512" });
+  assert.equal(await pr.getAttribute("href"),
+    "https://github.com/rust-lang/cargo/pull/17512#pullrequestreview-6063124342");
 });
