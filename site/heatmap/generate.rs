@@ -128,3 +128,44 @@ fn preview(days: &[Day<'_>]) -> String {
     svg.push_str("</g></svg>\n");
     svg
 }
+
+#[test]
+fn preview_uses_only_the_latest_year() {
+    let source = "# Daily worklogs
+
+## 2024-02-29
+
+* PR reviews
+  * Commented private note
+
+## 2023-12-31
+
+* PR reviews
+  * Merged https://github.com/example/tool/pull/1
+";
+    let days = daily::parse("daily.md", source).unwrap();
+    let svg = preview(&days);
+    assert!(svg.contains("1 entry · 1 active day"));
+    assert!(!svg.contains("private note"));
+    assert_eq!(svg.matches("<rect x=").count(), 366);
+    assert_eq!(preview(&days[1..]).matches("<rect x=").count(), 365);
+}
+
+#[test]
+fn publish_only_known_links_without_notes_or_queries() {
+    assert_eq!(
+        public_link("[private label](http://github.com/example/tool/pull/1#review)").as_deref(),
+        Some("https://github.com/example/tool/pull/1#review")
+    );
+    assert_eq!(
+        public_link("https://internals.rust-lang.org/t/topic?u=user (note)").as_deref(),
+        Some("https://internals.rust-lang.org/t/topic")
+    );
+    for target in [
+        "private note",
+        "https://github.com.example.org/internal",
+        "https://github.com@internal.example.org/project",
+    ] {
+        assert_eq!(public_link(target), None);
+    }
+}
