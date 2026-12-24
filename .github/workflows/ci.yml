@@ -2,8 +2,10 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore: ['worklogs/**']
   push:
     branches: [main]
+    paths-ignore: ['worklogs/**']
 
 permissions: {}
 
