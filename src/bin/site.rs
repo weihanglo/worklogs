@@ -57,3 +57,16 @@ fn build(input: &str, output: &Path) -> io::Result<()> {
     let index = fs::read_to_string(site.join("index.html"))?.replace("<!-- entries -->", &cards);
     fs::write(output.join("index.html"), index)
 }
+
+#[test]
+fn invalid_log_preserves_previous_build() -> io::Result<()> {
+    let output = std::env::temp_dir().join(format!("worklogs-site-{}", std::process::id()));
+    fs::create_dir(&output)?;
+    let previous = output.join("previous");
+    fs::write(&previous, "previous build")?;
+
+    let error = build("bad input", &output).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    assert_eq!(fs::read_to_string(previous)?, "previous build");
+    fs::remove_dir_all(output)
+}
