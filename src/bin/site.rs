@@ -1,17 +1,17 @@
 use std::path::Path;
 use std::{fs, io};
 
-use worklogs::daily::{self, Day};
-
 #[path = "../../site/heatmap/generate.rs"]
 mod heatmap;
+#[path = "../../site/model.rs"]
+mod model;
 
 struct Entry {
     slug: &'static str,
     title: &'static str,
     preview: &'static str,
     assets: &'static [&'static str],
-    generate: fn(&[Day<'_>], &Path) -> io::Result<()>,
+    generate: fn(&[model::Year], &Path) -> io::Result<()>,
 }
 
 const ENTRIES: &[Entry] = &[heatmap::ENTRY];
@@ -24,8 +24,8 @@ fn main() -> io::Result<()> {
 }
 
 fn build(input: &str, output: &Path) -> io::Result<()> {
-    let days = daily::parse("worklogs/daily.md", input)
-        .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
+    let years =
+        model::parse(input).map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
 
     let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("site");
     // A removed entry must disappear from the next build, even when building locally.
@@ -42,7 +42,7 @@ fn build(input: &str, output: &Path) -> io::Result<()> {
         let title = entry.title;
         let dir = output.join(slug);
         fs::create_dir(&dir)?;
-        (entry.generate)(&days, &dir)?;
+        (entry.generate)(&years, &dir)?;
 
         // Generators and their inputs can live alongside an entry without going public.
         for file in ["index.html"].iter().chain(entry.assets) {

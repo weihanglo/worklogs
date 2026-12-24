@@ -1,6 +1,6 @@
 "use strict";
 
-// data.js provides days in newest-first order, with [category, action, URL] entries.
+// data.js includes empty days. Each entry is [category, action, URL].
 const dates = Object.keys(days);
 const year = document.getElementById("year");
 const category = document.getElementById("category");
@@ -13,7 +13,7 @@ const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" });
 const portrait = matchMedia("(max-width: 46rem)");
 let selected;
-let active;
+let view;
 
 for (const value of new Set(dates.map(date => date.slice(0, 4)))) {
   year.add(new Option(value, value));
@@ -34,9 +34,18 @@ for (const [i, [min, color]] of scale.entries()) {
   document.getElementById("legend").append(label);
 }
 
-function matches(date) {
-  const items = days[date] || [];
-  return category.value ? items.filter(([kind]) => kind === category.value) : items;
+function filterYear(year, category) {
+  const calendar = new Map();
+  const active = [];
+  let total = 0;
+  for (const iso of dates) {
+    if (!iso.startsWith(year)) continue;
+    const items = category ? days[iso].filter(([kind]) => kind === category) : days[iso];
+    calendar.set(iso, items);
+    if (items.length) active.push(iso);
+    total += items.length;
+  }
+  return { calendar, active, total };
 }
 
 function count(n, singular, plural) {
@@ -50,9 +59,9 @@ function position(element, month, day) {
 }
 
 function draw() {
+  view = filterYear(year.value, category.value);
+  const { active, total } = view;
   calendar.replaceChildren();
-  active = [];
-  let total = 0;
   for (let day = 1; day <= 31; day++) {
     const label = document.createElement("span");
     label.textContent = day;
@@ -60,8 +69,8 @@ function draw() {
   }
 
   // UTC keeps each log heading on its written date in every viewer's time zone.
-  const date = new Date(year.value + "-01-01");
-  while (date.getUTCFullYear() === Number(year.value)) {
+  for (const [iso, items] of view.calendar) {
+    const date = new Date(iso);
     const month = date.getUTCMonth() + 1;
     const day = date.getUTCDate();
     if (day === 1) {
@@ -70,8 +79,7 @@ function draw() {
       label.dataset.short = label.textContent.slice(0, 2);
       position(label, month, 0);
     }
-    const iso = date.toISOString().slice(0, 10);
-    const n = matches(iso).length;
+    const n = items.length;
     const cell = document.createElement("button");
     cell.id = iso;
     cell.tabIndex = -1;
@@ -79,9 +87,6 @@ function draw() {
     cell.setAttribute("aria-label", shortDate.format(date) + " · " + count(n, "entry", "entries"));
     cell.style.setProperty("--color", scale.findLast(([min]) => n >= min)[1]);
     position(cell, month, day);
-    if (n) active.push(iso);
-    total += n;
-    date.setUTCDate(day + 1);
   }
 
   document.getElementById("total").textContent =
@@ -116,7 +121,8 @@ function selectDay(iso) {
   selected.setAttribute("aria-pressed", "true");
   selected.tabIndex = 0;
 
-  const items = matches(iso);
+  const { active } = view;
+  const items = view.calendar.get(iso);
   const heading = document.getElementById("date");
   heading.textContent = fullDate.format(new Date(iso));
   const size = document.createElement("span");
@@ -128,8 +134,8 @@ function selectDay(iso) {
   next.disabled = !active.length || iso >= active.at(-1);
 }
 
-prev.onclick = () => selectDay(active.findLast(date => date < selected.id));
-next.onclick = () => selectDay(active.find(date => date > selected.id));
+prev.onclick = () => selectDay(view.active.findLast(date => date < selected.id));
+next.onclick = () => selectDay(view.active.find(date => date > selected.id));
 year.onchange = category.onchange = draw;
 const tip = document.getElementById("tip");
 calendar.onpointerover = event => {
