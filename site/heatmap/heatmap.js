@@ -1,10 +1,10 @@
 "use strict";
 
-// data.js includes empty days. Each entry is [category, action, URL].
-const dates = Object.keys(days);
+const years = indexActivity(days);
 const year = document.getElementById("year");
-const category = document.getElementById("category");
 const calendar = document.getElementById("calendar");
+const tip = document.getElementById("tip");
+const summary = document.getElementById("active");
 const weekdays = document.getElementById("weekdays");
 const legend = document.getElementById("legend");
 const details = document.getElementById("details");
@@ -15,14 +15,10 @@ const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" });
 let selected;
 let view;
+let pinned;
 
-for (const value of new Set(dates.map(date => date.slice(0, 4)))) {
+for (const value of [...years.keys()].reverse()) {
   year.add(new Option(value, value));
-}
-
-const categories = new Set(Object.values(days).flat().map(([kind]) => kind));
-for (const value of [...categories].sort()) {
-  category.add(new Option(value, value));
 }
 
 for (const [i, [min, color]] of scale.entries()) {
@@ -38,26 +34,12 @@ for (const [i, [min, color]] of scale.entries()) {
 }
 legend.append("More");
 
-function filterYear(year, category) {
-  const calendar = new Map();
-  const active = [];
-  let total = 0;
-  for (const iso of dates) {
-    if (!iso.startsWith(year)) continue;
-    const items = category ? days[iso].filter(([kind]) => kind === category) : days[iso];
-    calendar.set(iso, items);
-    if (items.length) active.push(iso);
-    total += items.length;
-  }
-  return { calendar, active, total };
-}
-
 function count(n, singular, plural) {
   return n.toLocaleString("en-US") + " " + (n === 1 ? singular : plural);
 }
 
 function draw() {
-  view = filterYear(year.value, category.value);
+  view = years.get(year.value);
   const { active, total } = view;
   calendar.replaceChildren(weekdays);
 
@@ -88,29 +70,73 @@ function draw() {
   }
 
   document.getElementById("total").textContent = count(total, "entry", "entries") + " in " + year.value;
-  document.getElementById("active").textContent = count(active.length, "active day", "active days");
-  selectDay(active.includes(selected?.id) ? selected.id : active.at(-1) || year.value + "-01-01");
+  const match = active.findLast(iso => pinned?.dates.has(iso));
+  selectDay(match ?? active.at(-1) ?? year.value + "-01-01");
 }
 
-function contribution([kind, action, url]) {
+function highlight(pr) {
+  for (const cell of calendar.querySelectorAll(".related")) cell.classList.remove("related");
+  calendar.classList.toggle("highlighting", !!pr);
+  if (!pr) {
+    summary.textContent = count(view.active.length, "active day", "active days");
+    return;
+  }
+  let visible = 0;
+  for (const iso of pr.dates) {
+    const cell = document.getElementById(iso);
+    if (!cell) continue;
+    cell.classList.add("related");
+    visible++;
+  }
+  const total = count(pr.dates.size, "day", "days");
+  summary.textContent = pr.label + " · " +
+    (visible === pr.dates.size ? total : visible + " of " + total + " in " + year.value);
+}
+
+function pin(pr) {
+  pinned = pr;
+  for (const button of entries.querySelectorAll("[data-pr]")) {
+    button.setAttribute("aria-pressed", button.dataset.pr === pr?.label);
+  }
+  highlight(pr);
+}
+
+function actionLabel(action) {
+  const label = document.createElement("span");
+  label.dataset.action = action;
+  label.textContent = action;
+  return label;
+}
+
+function contribution({ kind, action, url, label, pr }, index, items) {
   const row = document.createElement("li");
   const type = document.createElement("span");
   type.textContent = kind;
   const target = document.createElement(url ? "a" : "span");
-  if (url) {
-    const link = new URL(url);
-    const repo = link.pathname.match(/^\/([^/]+\/[^/]+)\/(?:issues|pull|discussions)\/(\d+)/);
-    target.textContent = (link.hostname === "github.com" && repo
-      ? repo[1] + "#" + repo[2] : link.hostname) + " ↗";
-    target.href = url;
-  } else {
-    target.textContent = "No public link";
+  target.textContent = label + (url ? " ↗" : "");
+  if (url) target.href = url;
+  row.append(type, actionLabel(action), target);
+  if (!pr) return row;
+
+  row.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch" && !pinned) highlight(pr);
+  });
+  row.addEventListener("pointerleave", () => highlight(pinned));
+  row.addEventListener("focusin", () => highlight(pinned ?? pr));
+  row.addEventListener("focusout", () => highlight(pinned));
+  if (pr.dates.size > 1 && items.findIndex(item => item.pr === pr) === index) {
+    const button = document.createElement("button");
+    button.dataset.pr = pr.label;
+    button.textContent = count(pr.dates.size, "day", "days");
+    button.setAttribute("aria-label", "Highlight " + pr.label + " · " + button.textContent);
+    button.onclick = () => pin(pinned === pr ? undefined : pr);
+    row.append(button);
   }
-  row.append(type, action, target);
   return row;
 }
 
 function selectDay(iso) {
+  tip.hidden = true;
   if (selected) {
     selected.setAttribute("aria-pressed", "false");
     selected.tabIndex = -1;
@@ -131,6 +157,7 @@ function selectDay(iso) {
   size.textContent = " " + count(items.length, "entry", "entries");
   heading.append(size);
   entries.replaceChildren(...items.map(contribution));
+  pin(pinned?.dates.has(iso) ? pinned : undefined);
   document.getElementById("empty").hidden = items.length > 0;
   prev.disabled = !active.length || iso <= active[0];
   next.disabled = !active.length || iso >= active.at(-1);
@@ -138,17 +165,35 @@ function selectDay(iso) {
 
 prev.onclick = () => selectDay(view.active.findLast(date => date < selected.id));
 next.onclick = () => selectDay(view.active.find(date => date > selected.id));
-year.onchange = category.onchange = draw;
-const tip = document.getElementById("tip");
+year.onchange = draw;
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  tip.hidden = true;
+  pin();
+});
+
 calendar.onpointerover = event => {
   if (event.pointerType === "touch" || event.target.tagName !== "BUTTON") return;
   const box = event.target.getBoundingClientRect();
-  tip.textContent = event.target.getAttribute("aria-label");
+  const items = view.calendar.get(event.target.id);
+  const heading = document.createElement("strong");
+  heading.textContent = event.target.getAttribute("aria-label");
+  tip.replaceChildren(heading);
+  for (const item of items.slice(0, 4)) {
+    const label = document.createElement("span");
+    label.textContent = item.url ? item.label : item.kind;
+    tip.append(actionLabel(item.action), label);
+  }
+  if (items.length > 4) {
+    const more = document.createElement("small");
+    more.textContent = "+" + (items.length - 4) + " more";
+    tip.append(more);
+  }
   tip.hidden = false;
   const left = box.left + (box.width - tip.offsetWidth) / 2;
   tip.style.left = Math.max(8, Math.min(left, innerWidth - tip.offsetWidth - 8)) + "px";
-  tip.style.top = (box.top > tip.offsetHeight + 10
-    ? box.top - tip.offsetHeight - 8 : box.bottom + 8) + "px";
+  const top = box.top > tip.offsetHeight + 10 ? box.top - tip.offsetHeight - 8 : box.bottom + 8;
+  tip.style.top = Math.max(8, Math.min(top, innerHeight - tip.offsetHeight - 8)) + "px";
 };
 calendar.onpointerout = calendar.onscroll = window.onscroll = () => { tip.hidden = true; };
 

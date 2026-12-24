@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
+  <script defer src="activity.js"></script>
   <script defer src="heatmap.js"></script>
 </head>
 <body>
@@ -17,16 +18,11 @@
   <main>
     <div class="toolbar">
       <h1>Contribution heatmap</h1>
-      <div class="filters">
-        <select id="category" aria-label="Category">
-          <option value="">All categories</option>
-        </select>
-        <select id="year" aria-label="Year"></select>
-      </div>
+      <select id="year" aria-label="Year"></select>
     </div>
     <noscript>
       <img src="preview.svg" alt="Daily activity in the latest logged year">
-      <p>Enable JavaScript to filter entries and explore individual days.</p>
+      <p>Enable JavaScript to explore individual days.</p>
     </noscript>
     <section class="chart" aria-label="Daily entry counts" hidden>
       <p id="total" aria-live="polite"></p>
@@ -39,7 +35,7 @@
           </div>
         </div>
         <div class="summary">
-          <span id="active"></span>
+          <span id="active" aria-live="polite"></span>
           <div id="legend" role="group" aria-label="Entries per day">Less</div>
         </div>
       </div>

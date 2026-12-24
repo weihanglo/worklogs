@@ -10,11 +10,11 @@ pub(super) const ENTRY: super::Entry = super::Entry {
     slug: "heatmap",
     title: "Contribution heatmap",
     preview: "preview.svg",
-    assets: &["style.css", "heatmap.js"],
+    assets: &["style.css", "activity.js", "heatmap.js"],
     generate,
 };
 
-// Fixed lower bounds keep colors comparable across years and filters.
+// Fixed lower bounds keep colors comparable across years.
 const SCALE: &[(usize, &str)] = &[
     (0, "#ebedf0"),
     (1, "#9be9a8"),
