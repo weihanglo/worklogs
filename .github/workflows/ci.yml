@@ -37,3 +37,9 @@ jobs:
 
       - name: Run tests
         run: cargo +stable test --locked --offline
+
+      - name: Test the heatmap in Chrome
+        run: |
+          cargo +stable run --locked --offline --bin site
+          npm ci --prefix tests --ignore-scripts
+          node --test tests/heatmap.mjs

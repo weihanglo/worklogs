@@ -2,3 +2,4 @@ zuliprc
 .zuliprc
 
 /target/
+/tests/node_modules/
