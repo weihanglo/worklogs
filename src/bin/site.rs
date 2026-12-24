@@ -1,14 +1,20 @@
 use std::path::Path;
 use std::{fs, io};
 
+use worklogs::daily::{self, Day};
+
+#[path = "../../site/heatmap/generate.rs"]
+mod heatmap;
+
 struct Entry {
     slug: &'static str,
     title: &'static str,
     preview: &'static str,
     assets: &'static [&'static str],
+    generate: fn(&[Day<'_>], &Path) -> io::Result<()>,
 }
 
-const ENTRIES: &[Entry] = &[];
+const ENTRIES: &[Entry] = &[heatmap::ENTRY];
 
 fn main() -> io::Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -18,7 +24,7 @@ fn main() -> io::Result<()> {
 }
 
 fn build(input: &str, output: &Path) -> io::Result<()> {
-    worklogs::daily::parse("worklogs/daily.md", input)
+    let days = daily::parse("worklogs/daily.md", input)
         .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
 
     let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("site");
@@ -34,10 +40,12 @@ fn build(input: &str, output: &Path) -> io::Result<()> {
         let slug = entry.slug;
         let preview = entry.preview;
         let title = entry.title;
-        fs::create_dir(output.join(slug))?;
+        let dir = output.join(slug);
+        fs::create_dir(&dir)?;
+        (entry.generate)(&days, &dir)?;
 
         // Generators and their inputs can live alongside an entry without going public.
-        for file in ["index.html", preview].iter().chain(entry.assets) {
+        for file in ["index.html"].iter().chain(entry.assets) {
             let path = Path::new(slug).join(file);
             fs::copy(site.join(&path), output.join(&path)).map_err(|err| {
                 io::Error::new(

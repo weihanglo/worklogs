@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribution heatmap · Weihang Lo</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="heatmap.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../index.html">← Worklog gallery</a>
+    <a href="https://github.com/weihanglo/worklogs">Repository ↗</a>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h1>Contribution heatmap</h1>
+      <div class="filters">
+        <select id="category" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
+        <select id="year" aria-label="Year"></select>
+      </div>
+    </div>
+    <noscript>
+      <img src="preview.svg" alt="Daily activity in the latest logged year">
+      <p>Enable JavaScript to filter entries and explore individual days.</p>
+    </noscript>
+    <section class="chart" aria-label="Daily entry counts" hidden>
+      <div class="summary">
+        <p id="total" aria-live="polite"></p>
+        <div id="legend" aria-label="Entries per day"></div>
+      </div>
+      <div id="calendar" role="group" aria-label="Select a day using the arrow keys or a pointer"></div>
+      <div id="tip" aria-hidden="true" hidden></div>
+    </section>
+    <section id="details" aria-labelledby="date" hidden>
+      <div class="day-heading">
+        <h2 id="date" aria-live="polite"></h2>
+        <div class="controls">
+          <button id="prev" aria-label="Previous active day">←</button>
+          <button id="next" aria-label="Next active day">→</button>
+        </div>
+      </div>
+      <ul id="entries"></ul>
+      <p id="empty" hidden>No entries for this day.</p>
+    </section>
+  </main>
+</body>
+</html>
