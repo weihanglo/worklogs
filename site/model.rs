@@ -163,3 +163,18 @@ fn publish_only_known_links_without_notes_or_queries() {
         assert_eq!(public_link(target), None);
     }
 }
+
+#[test]
+fn january_first_counts_gregorian_leap_years() {
+    for (year, weekday) in [
+        ("1901", 2), // 1900 was not a leap year.
+        ("2001", 1), // 2000 was a leap year.
+        ("2023", 0),
+        ("2028", 6),
+    ] {
+        let log =
+            format!("# Daily worklogs\n\n## {year}-01-01\n\n* PR reviews\n  * Commented note\n");
+        let years = parse(&log).unwrap();
+        assert_eq!(years[0].first_weekday(), weekday, "{year}");
+    }
+}
