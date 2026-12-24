@@ -5,13 +5,14 @@ const dates = Object.keys(days);
 const year = document.getElementById("year");
 const category = document.getElementById("category");
 const calendar = document.getElementById("calendar");
+const weekdays = document.getElementById("weekdays");
+const legend = document.getElementById("legend");
 const details = document.getElementById("details");
 const entries = document.getElementById("entries");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" });
-const portrait = matchMedia("(max-width: 46rem)");
 let selected;
 let view;
 
@@ -28,11 +29,14 @@ for (const [i, [min, color]] of scale.entries()) {
   const nextMin = scale[i + 1]?.[0];
   const label = document.createElement("span");
   label.style.setProperty("--color", color);
-  if (!nextMin) label.textContent = min + "+";
-  else if (nextMin === min + 1) label.textContent = min;
-  else label.textContent = min + "–" + (nextMin - 1);
-  document.getElementById("legend").append(label);
+  if (!nextMin) label.title = min + "+ entries";
+  else if (nextMin === min + 1) label.title = count(min, "entry", "entries");
+  else label.title = min + "–" + (nextMin - 1) + " entries";
+  label.setAttribute("role", "img");
+  label.setAttribute("aria-label", label.title);
+  legend.append(label);
 }
+legend.append("More");
 
 function filterYear(year, category) {
   const calendar = new Map();
@@ -52,32 +56,23 @@ function count(n, singular, plural) {
   return n.toLocaleString("en-US") + " " + (n === 1 ? singular : plural);
 }
 
-function position(element, month, day) {
-  element.style.setProperty("--month", month + 1);
-  element.style.setProperty("--day", day + 1);
-  calendar.append(element);
-}
-
 function draw() {
   view = filterYear(year.value, category.value);
   const { active, total } = view;
-  calendar.replaceChildren();
-  for (let day = 1; day <= 31; day++) {
-    const label = document.createElement("span");
-    label.textContent = day;
-    position(label, 0, day);
-  }
+  calendar.replaceChildren(weekdays);
 
-  // UTC keeps each log heading on its written date in every viewer's time zone.
+  // Reserve the first column and row for weekday and month labels.
+  let slot = new Date(year.value + "-01-01").getUTCDay();
+  calendar.style.setProperty("--weeks", Math.ceil((slot + view.calendar.size) / 7));
   for (const [iso, items] of view.calendar) {
     const date = new Date(iso);
-    const month = date.getUTCMonth() + 1;
-    const day = date.getUTCDate();
-    if (day === 1) {
+    const column = Math.floor(slot / 7) + 2;
+    if (date.getUTCDate() === 1) {
       const label = document.createElement("span");
       label.textContent = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-      label.dataset.short = label.textContent.slice(0, 2);
-      position(label, month, 0);
+      label.style.gridColumn = column;
+      label.style.gridRow = 1;
+      calendar.append(label);
     }
     const n = items.length;
     const cell = document.createElement("button");
@@ -86,11 +81,14 @@ function draw() {
     cell.setAttribute("aria-pressed", "false");
     cell.setAttribute("aria-label", shortDate.format(date) + " · " + count(n, "entry", "entries"));
     cell.style.setProperty("--color", scale.findLast(([min]) => n >= min)[1]);
-    position(cell, month, day);
+    cell.style.gridColumn = column;
+    cell.style.gridRow = slot % 7 + 2;
+    calendar.append(cell);
+    slot++;
   }
 
-  document.getElementById("total").textContent =
-    count(total, "entry", "entries") + " · " + count(active.length, "active day", "active days");
+  document.getElementById("total").textContent = count(total, "entry", "entries") + " in " + year.value;
+  document.getElementById("active").textContent = count(active.length, "active day", "active days");
   selectDay(active.includes(selected?.id) ? selected.id : active.at(-1) || year.value + "-01-01");
 }
 
@@ -120,6 +118,10 @@ function selectDay(iso) {
   selected = document.getElementById(iso);
   selected.setAttribute("aria-pressed", "true");
   selected.tabIndex = 0;
+  const left = selected.offsetLeft - calendar.scrollLeft;
+  if (left < weekdays.offsetWidth || left + selected.offsetWidth > calendar.clientWidth) {
+    calendar.scrollLeft = selected.offsetLeft - calendar.clientWidth / 2;
+  }
 
   const { active } = view;
   const items = view.calendar.get(iso);
@@ -148,7 +150,7 @@ calendar.onpointerover = event => {
   tip.style.top = (box.top > tip.offsetHeight + 10
     ? box.top - tip.offsetHeight - 8 : box.bottom + 8) + "px";
 };
-calendar.onpointerout = window.onscroll = () => { tip.hidden = true; };
+calendar.onpointerout = calendar.onscroll = window.onscroll = () => { tip.hidden = true; };
 
 calendar.onclick = event => {
   if (event.target.tagName !== "BUTTON") return;
@@ -156,24 +158,16 @@ calendar.onclick = event => {
   (entries.firstElementChild || document.getElementById("empty")).scrollIntoView({ block: "nearest" });
 };
 calendar.onkeydown = event => {
-  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.key];
+  const delta = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];
   if (!delta) return;
   event.preventDefault();
   const date = new Date(selected.id);
-  const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
-  if (horizontal !== portrait.matches) {
-    date.setUTCDate(date.getUTCDate() + delta);
-  } else {
-    const day = date.getUTCDate();
-    date.setUTCMonth(date.getUTCMonth() + delta, 1);
-    date.setUTCMonth(date.getUTCMonth() + 1, 0);
-    date.setUTCDate(Math.min(day, date.getUTCDate()));
-  }
+  date.setUTCDate(date.getUTCDate() + delta);
   if (date.getUTCFullYear() === Number(year.value)) {
     selectDay(date.toISOString().slice(0, 10));
     selected.focus();
   }
 };
 
-draw();
 document.querySelector(".chart").hidden = details.hidden = false;
+draw();

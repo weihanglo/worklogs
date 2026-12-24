@@ -13,5 +13,5 @@ a:hover { color: #204dc4; text-decoration: underline; text-underline-offset: .2e
 a:focus-visible { outline: 3px solid #204dc4; outline-offset: 5px }
 img { width: 100%; display: block; border-radius: .6rem }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 2rem }
-.card img { aspect-ratio: 2; object-fit: cover }
+.card img { box-sizing: border-box; border: 1px solid #d1d9e0 }
 .card > span { margin-top: .65rem; font-size: 1.2rem; font-weight: 650 }

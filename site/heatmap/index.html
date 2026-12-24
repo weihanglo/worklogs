@@ -29,11 +29,20 @@
       <p>Enable JavaScript to filter entries and explore individual days.</p>
     </noscript>
     <section class="chart" aria-label="Daily entry counts" hidden>
-      <div class="summary">
-        <p id="total" aria-live="polite"></p>
-        <div id="legend" aria-label="Entries per day"></div>
+      <p id="total" aria-live="polite"></p>
+      <div class="panel">
+        <div id="calendar" role="group" aria-label="Select a day using the arrow keys or a pointer">
+          <div id="weekdays" aria-hidden="true">
+            <span>Mon</span>
+            <span>Wed</span>
+            <span>Fri</span>
+          </div>
+        </div>
+        <div class="summary">
+          <span id="active"></span>
+          <div id="legend" role="group" aria-label="Entries per day">Less</div>
+        </div>
       </div>
-      <div id="calendar" role="group" aria-label="Select a day using the arrow keys or a pointer"></div>
       <div id="tip" aria-hidden="true" hidden></div>
     </section>
     <section id="details" aria-labelledby="date" hidden>

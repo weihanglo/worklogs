@@ -66,6 +66,15 @@ impl Year {
             .filter(|day| !day.entries.is_empty())
             .count()
     }
+
+    /// Weekday of January 1, counting from Sunday (0).
+    pub fn first_weekday(&self) -> usize {
+        // January 1 of year 1 was a Monday. Each intervening year shifts
+        // the weekday by one, plus another day for each leap year.
+        let years = self.year.parse::<i32>().unwrap() - 1;
+        let leaps = years.div_euclid(4) - years.div_euclid(100) + years.div_euclid(400);
+        (1 + years + leaps).rem_euclid(7) as usize
+    }
 }
 
 impl From<&daily::Entry<'_>> for Contribution {

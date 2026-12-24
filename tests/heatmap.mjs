@@ -16,10 +16,10 @@ test("filter the heatmap and open a day", async t => {
   await page.getByRole("button", { name: /Feb 29/ }).click();
   const date = page.getByRole("heading", { level: 2 });
   await page.keyboard.press("ArrowRight");
-  assert.match(await date.innerText(), /March 1, 2024/);
+  assert.match(await date.innerText(), /March 7, 2024/);
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowDown");
-  assert.match(await date.innerText(), /March 29, 2024/);
+  assert.match(await date.innerText(), /March 1, 2024/);
   await page.keyboard.press("ArrowUp");
 
   const rows = page.getByRole("listitem");

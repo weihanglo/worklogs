@@ -16,12 +16,11 @@ pub(super) const ENTRY: super::Entry = super::Entry {
 
 // Fixed lower bounds keep colors comparable across years and filters.
 const SCALE: &[(usize, &str)] = &[
-    (0, "#2b3b52"),
-    (1, "#694b82"),
-    (2, "#ae4978"),
-    (4, "#eb5e64"),
-    (6, "#ff965b"),
-    (9, "#ffda80"),
+    (0, "#ebedf0"),
+    (1, "#9be9a8"),
+    (3, "#40c463"),
+    (5, "#30a14e"),
+    (8, "#216e39"),
 ];
 
 fn generate(years: &[Year], dir: &Path) -> io::Result<()> {
@@ -67,37 +66,48 @@ fn preview(calendar: &Year) -> String {
     let entries = if total == 1 { "entry" } else { "entries" };
     let active = calendar.active_days();
     let label = if active == 1 { "day" } else { "days" };
+    let offset = calendar.first_weekday();
+    let weeks = (offset + calendar.days.len()).div_ceil(7);
+    let width = 96 + weeks * 18;
     let mut svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1056 528" font-family="system-ui,sans-serif">
-<rect width="1056" height="528" fill="#152438"/>
-<text x="39" y="74" fill="#fff9ee" font-size="48" font-weight="700">{year}</text>
-<text x="1016" y="68" fill="#fff9ee" text-anchor="end" font-size="22">{total} {entries} · {active} active {label}</text>
-<g fill="#c2cedd" text-anchor="middle" font-size="15">
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 272" font-family="system-ui,sans-serif" font-size="14" fill="#1f2328">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="26" y="43" font-size="22" font-weight="600">{total} {entries} in {year}</text>
+<text x="26" y="244" fill="#59636e">{active} active {label}</text>
+<text x="26" y="119">Mon</text>
+<text x="26" y="155">Wed</text>
+<text x="26" y="191">Fri</text>
 "##
     );
-    for d in 1..=31 {
-        writeln!(svg, r#"<text x="{}" y="119">{d}</text>"#, 73 + d * 30).unwrap();
-    }
-    for (i, month) in [
+    let months = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ]
-    .iter()
-    .enumerate()
-    {
-        let y = 138 + i * 30;
-        writeln!(svg, r#"<text x="54" y="{}">{month}</text>"#, y + 18).unwrap();
-    }
-    for day in &calendar.days {
+    ];
+    for (index, day) in calendar.days.iter().enumerate() {
+        let slot = index + offset;
+        let x = 72 + (slot / 7) * 18;
+        let y = 89 + (slot % 7) * 18;
+        if day.day == 1 {
+            let month = months[usize::from(day.month) - 1];
+            writeln!(svg, r#"<text x="{x}" y="78">{month}</text>"#).unwrap();
+        }
         let count = day.entries.len();
         let (_, color) = SCALE.iter().rev().find(|(min, _)| count >= *min).unwrap();
-        let x = 90 + (usize::from(day.day) - 1) * 30;
-        let y = 138 + (usize::from(day.month) - 1) * 30;
-        writeln!(
-            svg,
-            r#"<rect x="{x}" y="{y}" width="26" height="26" rx="5" fill="{color}"/>"#
-        )
-        .unwrap();
+        square(&mut svg, x, y, color);
     }
-    svg.push_str("</g></svg>\n");
+    let legend = width - 156;
+    writeln!(svg, r#"<text x="{}" y="244">Less</text>"#, legend - 39).unwrap();
+    for (i, (_, color)) in SCALE.iter().enumerate() {
+        square(&mut svg, legend + i * 18, 231, color);
+    }
+    writeln!(svg, r#"<text x="{}" y="244">More</text>"#, legend + 96).unwrap();
+    svg.push_str("</svg>\n");
     svg
+}
+
+fn square(svg: &mut String, x: usize, y: usize, color: &str) {
+    writeln!(
+        svg,
+        r#"<rect x="{x}" y="{y}" width="15" height="15" rx="3" fill="{color}" stroke="black" stroke-opacity=".06"/>"#
+    )
+    .unwrap();
 }
