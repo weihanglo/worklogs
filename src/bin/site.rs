@@ -14,16 +14,19 @@ fn main() -> io::Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("worklogs/daily.md");
     let input = fs::read_to_string(&path)?;
-    worklogs::daily::parse("worklogs/daily.md", &input)
+    build(&input, &root.join("target/pages"))
+}
+
+fn build(input: &str, output: &Path) -> io::Result<()> {
+    worklogs::daily::parse("worklogs/daily.md", input)
         .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
 
-    let site = root.join("site");
-    let output = root.join("target/pages");
+    let site = Path::new(env!("CARGO_MANIFEST_DIR")).join("site");
     // A removed entry must disappear from the next build, even when building locally.
     if output.exists() {
-        fs::remove_dir_all(&output)?;
+        fs::remove_dir_all(output)?;
     }
-    fs::create_dir_all(&output)?;
+    fs::create_dir_all(output)?;
     fs::copy(site.join("style.css"), output.join("style.css"))?;
 
     let mut cards = String::new();
