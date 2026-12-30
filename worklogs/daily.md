@@ -1,5 +1,11 @@
 # Daily worklogs
 
+## 2026-12-29
+
+* PR reviews
+  * Merged https://github.com/rust-lang/cargo/pull/18005#pullrequestreview-6551885730
+  * Commented https://github.com/rust-lang/cargo/pull/18008#discussion_r5095050790
+
 ## 2026-12-28
 
 * PR reviews
