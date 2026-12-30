@@ -1,5 +1,69 @@
 # Weekly summaries
 
+## 2026-12-28
+
+* Stabilized Cargo building rlibs without embedded metadata.
+  This deduplication shrinks target directories by 5% to 35% on real projects.
+  This is a big step for the target directory size goal —
+  [rust-lang/cargo#17533](https://github.com/rust-lang/cargo/pull/17533),
+  [rust-lang/cargo#15495](https://github.com/rust-lang/cargo/issues/15495),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830)
+* Helped land GC for whole target and build directories,
+  so `cargo clean gc --max-build-age` on nightly deletes the ones no workspace has used for that long.
+  The tracking it adds is the base for per-unit GC,
+  for the target directory size and cross-workspace cache goals —
+  [rust-lang/cargo#17524](https://github.com/rust-lang/cargo/pull/17524),
+  [rust-lang/cargo#13136](https://github.com/rust-lang/cargo/issues/13136),
+  [rust-lang/goals#830](https://github.com/rust-lang/goals/issues/830),
+  [rust-lang/goals#626](https://github.com/rust-lang/goals/issues/626)
+* Opened SHA-256 repository support for Cargo, built on git2 0.22.0:
+  one PR makes `cargo new`, `init`, `fix`, and `package` work inside SHA-256 repositories,
+  and another lets Cargo fetch SHA-256 git dependencies.
+  Git 3.0 is expected to make SHA-256 the default between late March and mid April,
+  right after Rust 1.103 ships on March 18 —
+  [rust-lang/cargo#17963](https://github.com/rust-lang/cargo/pull/17963),
+  [rust-lang/cargo#16939](https://github.com/rust-lang/cargo/pull/16939),
+  [rust-lang/cargo#14942](https://github.com/rust-lang/cargo/issues/14942)
+* Proposed FCP on moving Cargo on macOS to bundled curl with Apple's trust store,
+  so macOS users get the post-quantum key exchange.
+  As curl 8.22 has a WIndows 10 regression,
+  along with this also help upgraded curl-rust to curl 8.24 —
+  [rust-lang/cargo#17892](https://github.com/rust-lang/cargo/pull/17892#issuecomment-8005205323),
+  [sagebind/curl-rust#712](https://github.com/sagebind/curl-rust/pull/712),
+  [sagebind/curl-rust#713](https://github.com/sagebind/curl-rust/pull/713)
+* Mentored and landed Git CLI-based VCS detection
+  for `cargo new` and `cargo fix` behind `-Zgit=vcs-detection`,
+  another step in moving Cargo off libgit2 —
+  [rust-lang/cargo#17971](https://github.com/rust-lang/cargo/pull/17971),
+  [rust-lang/cargo#17824](https://github.com/rust-lang/cargo/issues/17824),
+  [rust-lang/cargo#15184](https://github.com/rust-lang/cargo/issues/15184#issuecomment-7924791138)
+* Reviewed `workspace` feature unification mode for a proposed cargo-hakari-style mode.
+  This would make the build performance improvement more aligned with users' expectation,
+  as cargo-hakari is already a successful project. This feature is wanted at $WORK —
+  [rust-lang/cargo#17860](https://github.com/rust-lang/cargo/pull/17860#pullrequestreview-6515118430),
+  [rust-lang/cargo#14774](https://github.com/rust-lang/cargo/issues/14774),
+  [rust-lang/cargo#17911](https://github.com/rust-lang/cargo/issues/17911#issuecomment-8135715876)
+* Closed the five-year-old `target-applies-to-host` stabilization PR,
+  since no current team member has the context to drive it,
+  Also suggested stabilizing `host.runner` on its own,
+  so users can wrap build script execution,
+  such as in a sandbox, on stable —
+  [rust-lang/cargo#9753](https://github.com/rust-lang/cargo/pull/9753#issuecomment-7998554793),
+  [rust-lang/cargo#9452](https://github.com/rust-lang/cargo/issues/9452),
+  [weihanglo/cargo#66](https://github.com/weihanglo/cargo/pull/66#issuecomment-8095826810)
+* Held back the prototype for patching dependencies with patch files, a request open since 2017:
+  earlier work made the diffy crate ready as Cargo's built-in patch library,
+  but the prototype's complexity and UX are not ready even for an unstable feature.
+  The downstream registry divergence goal may cover some company use cases,
+  and patching dependencies is a `$WORK` want too —
+  [rust-lang/cargo#4648](https://github.com/rust-lang/cargo/issues/4648#issuecomment-8127026966),
+  [rust-lang/goals#877](https://github.com/rust-lang/goals/issues/877)
+* Kicked off a discussion with other compiler team's folks on selective LTO
+  after a large Rust project cut cold builds from 20 to 11.8 minutes
+  today achieving this needs a large rustc wrapper —
+  [#t-cargo > selective LTO and profile rustflags](https://rust-lang.zulipchat.com/#narrow/channel/246057-t-cargo/topic/selective.20LTO.20and.20profile.20rustflags/near/653638309),
+  [rust-lang/rust#168049](https://github.com/rust-lang/rust/issues/168049)
+
 ## 2026-12-21
 
 * Shepherded the fix for a 1.101 beta regression that broke split debuginfo after incremental rebuilds.
